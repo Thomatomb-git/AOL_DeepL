@@ -1,0 +1,23 @@
+{
+  "name": "e2_sac_shaped",
+  "display_name": "E2: SAC (Off-Policy, Dense Reward)",
+  "algo": "SAC",
+  "reward_mode": "dense",
+  "net_arch": [
+    64,
+    64
+  ],
+  "curriculum": [],
+  "total_timesteps": 50000,
+  "learning_rate": 0.0003,
+  "seed": 42,
+  "device": "cpu",
+  "parameters": 31752,
+  "training_time_sec": 235.85,
+  "best_val_success_rate": 71.0,
+  "best_val_mean_reward": 8.6511,
+  "zip_size_kb": 320.75,
+  "onnx_size_kb": 25.68,
+  "onnx_max_abs_diff": 2.5331974029541016e-07,
+  "history_csv": "C:\\Temp\\Dokumen\\Kuliah\\Semester 5\\Deep Learning\\AOL\\results\\history_e2_sac_shaped.csv"
+}

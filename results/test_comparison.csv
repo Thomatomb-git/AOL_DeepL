@@ -1,0 +1,8 @@
+model_id,display_name,algo,test_overall_%,test_easy_%,test_medium_%,test_hard_%,ood_stress_%,swish_%,bank_shot_%,cloud_trick_%,mean_min_dist_px,train_time_s,params,onnx_kb,infer_ms
+random_agent,Random Agent (Untrained),Random,1.6,3.0,1.33,1.2,0.0,0.6,0.4,0.6,217.28,0.0,0,0.0,0.0022
+baseline_ppo_sparse,Baseline: PPO (Sparse Reward),PPO,47.8,53.0,64.0,36.0,14.0,9.0,38.8,0.0,60.84,105.69,12485,25.94,0.0141
+e1_ppo_shaped,E1: PPO (Dense Shaped Reward),PPO,0.4,0.0,0.0,0.8,0.0,0.0,0.0,0.4,131.24,75.02,12485,25.94,0.0128
+e2_sac_shaped,"E2: SAC (Off-Policy, Dense Reward)",SAC,70.0,100.0,99.33,40.4,16.0,0.2,69.6,0.2,55.1,235.85,31752,25.68,0.0136
+e3_sac_curriculum,E3: SAC + Curriculum Learning,SAC,52.6,100.0,100.0,5.2,5.0,0.4,51.8,0.4,91.36,233.2,31752,25.68,0.0134
+e4_sac_large_net,"E4: SAC (Larger MLP [256, 256])",SAC,68.6,100.0,98.67,38.0,9.0,0.2,68.0,0.4,60.2,388.37,372744,291.19,0.0162
+e5_sac_best,"E5: SAC Tuned ([128, 128], 120k, Cloud-Rich)",SAC,75.4,100.0,98.0,52.0,18.0,0.2,75.0,0.2,46.99,695.56,104456,82.19,0.0136

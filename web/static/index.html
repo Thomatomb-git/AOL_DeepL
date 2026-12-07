@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AOL DeepL — 2D Basketball DRL Arena</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon">🏀</span>
+        <div>
+          <h1>2D Wind &amp; Obstacle Basketball — Deep RL</h1>
+          <p class="subtitle">COMP6826001 Deep Learning • Interactive Physics &amp; Continuous Control Sandbox</p>
+        </div>
+      </div>
+      <div class="score-pills">
+        <div class="pill">
+          <span class="pill-label">Shots</span>
+          <strong id="stat-shots">0</strong>
+        </div>
+        <div class="pill pill-accent">
+          <span class="pill-label">Scored</span>
+          <strong id="stat-scored">0</strong>
+        </div>
+        <div class="pill">
+          <span class="pill-label">Hit Rate</span>
+          <strong id="stat-rate">0.0%</strong>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="arena-section">
+        <div class="hud-strip">
+          <div class="hud-item" id="hud-wind">
+            <span class="hud-label">Wind</span>
+            <strong id="wind-readout">0 px/s²</strong>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">Terrain</span>
+            <strong id="terrain-readout">—</strong>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">Clouds</span>
+            <strong id="clouds-readout">0</strong>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">Difficulty</span>
+            <strong id="difficulty-readout">—</strong>
+          </div>
+        </div>
+
+        <div class="canvas-wrapper">
+          <canvas id="game-canvas" width="800" height="500"></canvas>
+          <div id="result-banner" class="result-banner hidden"></div>
+          <div class="canvas-hint" id="canvas-hint">
+            Drag backward from the basketball to aim &amp; release to shoot
+          </div>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <!-- Mode & AI Controls -->
+        <div class="card">
+          <h2>Control Mode</h2>
+          <div class="mode-tabs">
+            <button id="tab-human" class="tab-btn active" type="button">Human Slingshot</button>
+            <button id="tab-ai" class="tab-btn" type="button">AI DRL Agent</button>
+          </div>
+
+          <div id="ai-controls" class="ai-controls hidden">
+            <label class="field-label" for="model-select">Active Model</label>
+            <select id="model-select" class="input-select"></select>
+
+            <div class="btn-row">
+              <button id="btn-ai-shoot" class="btn btn-primary" type="button">🤖 AI Shoot</button>
+              <button id="btn-autoplay" class="btn btn-secondary" type="button">▶ Auto-Play</button>
+            </div>
+          </div>
+
+          <div class="btn-row" style="margin-top: 10px;">
+            <button id="btn-new-level" class="btn btn-primary" type="button">🎲 New Level</button>
+            <button id="btn-retry" class="btn btn-ghost" type="button">↺ Retry Same</button>
+          </div>
+        </div>
+
+        <!-- Environment Sandbox -->
+        <div class="card">
+          <h2>Environment Sandbox</h2>
+          <div class="grid-2">
+            <div>
+              <label class="field-label" for="difficulty-select">Difficulty</label>
+              <select id="difficulty-select" class="input-select">
+                <option value="random" selected>Random (Train Mix)</option>
+                <option value="easy">Easy (Flat, Calm)</option>
+                <option value="medium">Medium (Wind + Terrain)</option>
+                <option value="hard">Hard (+ Clouds)</option>
+                <option value="ood">OOD Stress Test</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="terrain-select">Terrain</label>
+              <select id="terrain-select" class="input-select">
+                <option value="random" selected>Random</option>
+                <option value="flat">Flat</option>
+                <option value="hill_to_valley">Hill → Valley</option>
+                <option value="valley_to_hill">Valley → Hill</option>
+                <option value="undulating">Undulating</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="label-row">
+              <label class="checkbox-label">
+                <input type="checkbox" id="wind-override-toggle" />
+                <span>Custom Wind</span>
+              </label>
+              <span id="wind-slider-val" class="mono">0 px/s²</span>
+            </div>
+            <input type="range" id="wind-slider" min="-240" max="240" step="10" value="0" disabled />
+          </div>
+
+          <div class="control-group">
+            <div class="label-row">
+              <label class="field-label" for="clouds-select" style="margin:0;">Cloud Obstacles</label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="hitbox-toggle" />
+                <span>Show Hitboxes</span>
+              </label>
+            </div>
+            <select id="clouds-select" class="input-select" style="margin-top:6px;">
+              <option value="auto" selected>Auto (by Difficulty)</option>
+              <option value="0">0 Clouds</option>
+              <option value="1">1 Cloud</option>
+              <option value="2">2 Clouds</option>
+              <option value="3">3 Clouds</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Live Telemetry -->
+        <div class="card">
+          <h2>Last Shot Telemetry</h2>
+          <div class="telemetry-grid">
+            <div class="tele-box">
+              <span>Angle</span>
+              <strong id="tele-angle" class="mono">—</strong>
+            </div>
+            <div class="tele-box">
+              <span>Power</span>
+              <strong id="tele-power" class="mono">—</strong>
+            </div>
+            <div class="tele-box">
+              <span>Min Dist</span>
+              <strong id="tele-dist" class="mono">—</strong>
+            </div>
+            <div class="tele-box">
+              <span>Cloud Bounces</span>
+              <strong id="tele-bounces" class="mono">—</strong>
+            </div>
+            <div class="tele-box">
+              <span>Inference</span>
+              <strong id="tele-infer" class="mono">—</strong>
+            </div>
+            <div class="tele-box">
+              <span>Outcome</span>
+              <strong id="tele-outcome" class="mono">—</strong>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="/static/game.js"></script>
+</body>
+</html>

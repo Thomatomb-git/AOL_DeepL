@@ -1,0 +1,23 @@
+{
+  "name": "e5_sac_best",
+  "display_name": "E5: SAC Tuned ([128, 128], 120k, Cloud-Rich)",
+  "algo": "SAC",
+  "reward_mode": "dense",
+  "net_arch": [
+    128,
+    128
+  ],
+  "curriculum": [],
+  "total_timesteps": 120000,
+  "learning_rate": 0.0003,
+  "seed": 42,
+  "device": "cpu",
+  "parameters": 104456,
+  "training_time_sec": 695.56,
+  "best_val_success_rate": 77.0,
+  "best_val_mean_reward": 9.3429,
+  "zip_size_kb": 945.76,
+  "onnx_size_kb": 82.19,
+  "onnx_max_abs_diff": 2.980232238769531e-07,
+  "history_csv": "C:\\Temp\\Dokumen\\Kuliah\\Semester 5\\Deep Learning\\AOL\\results\\history_e5_sac_best.csv"
+}

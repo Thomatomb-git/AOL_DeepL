@@ -1,0 +1,6 @@
+# Lightweight dependencies for Cloud Deployment (Hugging Face Spaces / Render)
+numpy>=1.26.0,<2.3.0
+onnxruntime>=1.18.0
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.8.0

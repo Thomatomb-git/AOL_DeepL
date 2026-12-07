@@ -1,0 +1,23 @@
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env_venv/
+*.egg-info/
+.pytest_cache/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Assignment brief (do not publish campus exam/assignment PDF to public repo)
+soal.pdf
+
+# Training logs & temporary files
+logs/
+tensorboard/
+*.tmp

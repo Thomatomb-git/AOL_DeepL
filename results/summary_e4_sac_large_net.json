@@ -1,0 +1,23 @@
+{
+  "name": "e4_sac_large_net",
+  "display_name": "E4: SAC (Larger MLP [256, 256])",
+  "algo": "SAC",
+  "reward_mode": "dense",
+  "net_arch": [
+    256,
+    256
+  ],
+  "curriculum": [],
+  "total_timesteps": 50000,
+  "learning_rate": 0.0003,
+  "seed": 42,
+  "device": "cpu",
+  "parameters": 372744,
+  "training_time_sec": 388.37,
+  "best_val_success_rate": 70.0,
+  "best_val_mean_reward": 8.5398,
+  "zip_size_kb": 3251.95,
+  "onnx_size_kb": 291.19,
+  "onnx_max_abs_diff": 3.5762786865234375e-07,
+  "history_csv": "C:\\Temp\\Dokumen\\Kuliah\\Semester 5\\Deep Learning\\AOL\\results\\history_e4_sac_large_net.csv"
+}
