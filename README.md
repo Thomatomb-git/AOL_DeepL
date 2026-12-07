@@ -56,15 +56,3 @@ Open **http://localhost:8000** in your browser.
 
 ---
 
-## Cloud Deployment (for Campus Presentation)
-
-### Option A: Hugging Face Spaces (Recommended — Free, 16 GB RAM, No Credit Card)
-1. Create a free account at https://huggingface.co and click **New Space**.
-2. Choose **Space SDK: Docker** (Blank template) and visibility **Public**.
-3. Push this repository (including `Dockerfile`, `requirements-web.txt`, `env/`, `web/`, and `models/*.onnx`) to your Hugging Face Space remote, or upload those files directly via the Space web UI.
-4. Wait ~1–2 minutes for the Docker build to finish, then open your public Space URL on any browser (including campus PCs!).
-
-### Option B: Render.com (Free Tier — Direct from GitHub)
-1. Go to https://render.com → **New Web Service** → connect `Thomatomb-git/AOL_DeepL`.
-2. Select **Environment: Docker** and **Instance Type: Free**.
-3. Click **Create Web Service**. Render automatically builds the lightweight ONNX container and provides a public `https://*.onrender.com` URL.
