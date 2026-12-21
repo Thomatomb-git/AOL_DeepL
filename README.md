@@ -1,7 +1,7 @@
 # 2D Wind & Obstacle Basketball — Deep Reinforcement Learning
 
 **Course:** COMP6826001 — Deep Learning (Final Project / AOL)  
-**Repository:** https://github.com/Thomatomb-git/AOL_DeepL
+**Repository:** https://github.com/Thomatomb-git/AOL_DeepL <br>
 **Web:** https://aol-deepl.onrender.com 
 
 An end-to-end **Deep Reinforcement Learning (PPO & SAC)** system for **2D Ballistic Trajectory Control** under stochastic horizontal wind, procedural hill/valley terrain, and static bouncy cloud obstacles — paired with an interactive **FastAPI + HTML5 Canvas** web application powered by **ONNX Runtime** for zero-mismatch real-time presentation.
