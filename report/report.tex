@@ -1,0 +1,801 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage{parskip}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, fit}
+\usepackage[hidelinks,plainpages=false,pdfpagelabels]{hyperref}
+
+\onehalfspacing
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{2em}
+\captionsetup{font=small, labelfont=bf}
+
+\renewcommand{\contentsname}{Daftar Isi}
+\renewcommand{\listfigurename}{Daftar Gambar}
+\renewcommand{\listtablename}{Daftar Tabel}
+\renewcommand{\figurename}{Gambar}
+\renewcommand{\tablename}{Tabel}
+\renewcommand{\refname}{Daftar Pustaka}
+
+\begin{document}
+
+% ==============================================================================
+% HALAMAN JUDUL
+% ==============================================================================
+\begin{titlepage}
+    \thispagestyle{empty}
+    \pagenumbering{Alph}
+    \centering
+    \vspace*{2.0cm}
+
+    {\large \textbf{BINUS UNIVERSITY}}\\[0.25cm]
+    {\normalsize Deep Learning}\\[2.2cm]
+
+    \rule{\textwidth}{0.8pt}\\[0.5cm]
+    {\LARGE \textbf{Reinforcement Learning for 2D Wind \& Obstacle Basketball}}\\[0.35cm]
+    {\large Technical Report}\\[0.45cm]
+    \rule{\textwidth}{0.8pt}\\[2.2cm]
+
+    {\large \textbf{Group 4 \,|\, LA01}}\\[0.6cm]
+    \begin{tabular}{ll}
+        Melvin Wijaya     & --- 2802478663 \\
+        Vincent Vic Chow  & --- 2802482540 \\
+        Frederick Kamsono & --- 2802549205 \\
+    \end{tabular}\\[1.6cm]
+
+    {\normalsize \textbf{Dosen:}}\\
+    {\normalsize Muhammad Fikri Hasani, S.Kom., M.T.}\\[2.0cm]
+
+    {\small
+    \textbf{Repositori Kode:} \url{https://github.com/Thomatomb-git/AOL_DeepL}\\
+    \textbf{Aplikasi Web (Live):} \url{https://aol-deepl.onrender.com/}
+    }
+
+    \vfill
+\end{titlepage}
+
+% ==============================================================================
+% DAFTAR ISI
+% ==============================================================================
+\pagenumbering{roman}
+\tableofcontents
+\newpage
+\pagenumbering{arabic}
+
+% ==============================================================================
+% BAB 1: PENDAHULUAN
+% ==============================================================================
+\section{Pendahuluan}
+
+\subsection{Latar Belakang}
+Pengendalian lintasan proyektil (\textit{ballistic trajectory control}) dalam lingkungan fisik yang dinamis merupakan tantangan klasik pada bidang robotika, simulasi fisika, dan pengembangan gim berbasis fisika. Dalam kondisi ideal tanpa gangguan---hanya melibatkan gravitasi konstan dan permukaan datar---sudut serta kecepatan luncur optimal untuk mengenai suatu target dapat diselesaikan secara tertutup (\textit{closed-form}) menggunakan persamaan kinematika parabola standar. Namun, ketika lingkungan memiliki kombinasi gangguan angin stokastik, kontur medan (\textit{terrain}) yang bervariasi, serta rintangan elastis yang memantulkan objek, hubungan antara aksi peluncuran dan hasil akhir menjadi sangat non-linear dan diskontinu.
+
+Pada kondisi seperti ini, perubahan kecil pada sudut tembak dapat menyebabkan bola mengenai tepi rintangan dan memantul jauh dari sasaran, atau justru memanfaatkan papan pantul (\textit{backboard}) untuk mencetak skor. \textit{Deep Reinforcement Learning} (DRL) untuk kontrol kontinu (\textit{continuous control}) menawarkan pendekatan berbasis pembelajaran yang mampu memetakan representasi kondisi lingkungan secara langsung menjadi parameter aksi kontinu tanpa memerlukan penurunan rumus analitik khusus untuk setiap konfigurasi rintangan baru.
+
+\subsection{Permasalahan Dunia Nyata (\textit{Real-World Problem})}
+Permasalahan utama yang diangkat dalam proyek ini adalah \textbf{kontrol lintasan balistik adaptif di bawah gangguan lingkungan stokastik dan rintangan non-linear} (\textit{Adaptive Ballistic Trajectory Control under Stochastic Environmental Disturbances and Non-Linear Obstacles}), yang direpresentasikan melalui lingkungan simulasi \textit{2D Wind \& Obstacle Basketball}. Di dunia nyata, mekanika ini merefleksikan dua persoalan praktis:
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Perancangan agen cerdas (NPC/AI) pada gim berbasis fisika:} Pengembang gim proyektil (\textit{slingshot}, \textit{artillery}, atau olahraga) kerap kesulitan merancang agen AI yang adaptif ketika mekanika baru seperti angin, bukit/lembah acak, atau rintangan pantul ditambahkan, karena pendekatan analitik atau heuristik berbasis aturan cepat menjadi rapuh.
+    \item \textbf{Media pembelajaran kontrol kontinu berbasis DRL:} Mahasiswa dan praktisi kontrol maupun \textit{machine learning} membutuhkan \textit{sandbox} visual yang ringan dan interaktif untuk mengamati secara langsung bagaimana algoritma DRL belajar, di mana model berhasil, serta dalam kondisi apa model gagal.
+\end{enumerate}
+
+\subsection{Target Pengguna dan Pemangku Kepentingan}
+Target pengguna dan pemangku kepentingan (\textit{stakeholders}) yang memperoleh manfaat dari sistem ini meliputi:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Pengembang Gim dan Perancang \textit{Physics Engine}:} Sebagai referensi dan purwarupa integrasi agen DRL kontrol kontinu (yang telah diekspor ke ONNX ringan) ke dalam mesin fisika deterministik.
+    \item \textbf{Mahasiswa, Peneliti, dan Pengajar Bidang AI/Kontrol:} Sebagai \textit{interactive AI sandbox} untuk membandingkan perilaku berbagai konfigurasi algoritma DRL (\textit{on-policy} PPO vs \textit{off-policy} SAC), dampak \textit{reward shaping}, \textit{curriculum learning}, hingga uji stres \textit{Out-of-Distribution} (OOD) secara visual dan langsung.
+\end{itemize}
+
+\subsection{Rumusan Masalah}
+Berdasarkan permasalahan tersebut, rumusan masalah dalam proyek ini adalah:
+\begin{enumerate}[leftmargin=1.5em]
+    \item Bagaimana merancang lingkungan simulasi fisika 2D yang deterministik dan merepresentasikan kondisi medan, angin horizontal, serta rintangan awan pantul ke dalam ruang observasi dan aksi yang sesuai untuk DRL kontrol kontinu?
+    \item Bagaimana perbandingan perilaku pelatihan, efisiensi sampel (\textit{sample efficiency}), dan performa pengujian antara algoritma \textit{on-policy} PPO dan \textit{off-policy} SAC di bawah variasi skenario eksperimen (\textit{reward shaping}, \textit{curriculum learning}, kapasitas jaringan, dan distribusi data)?
+    \item Apa pola kegagalan utama model serta sejauh mana ketahanan (\textit{robustness}) dan kelayakan praktis sistem ketika diterapkan pada kondisi ekstrem (OOD) dan dijalankan sebagai aplikasi web interaktif secara \textit{real-time}?
+\end{enumerate}
+
+\subsection{Tujuan Proyek}
+Tujuan dari proyek ini adalah:
+\begin{enumerate}[leftmargin=1.5em]
+    \item Membangun mesin fisika 2D dan lingkungan \textit{Gymnasium} 1-langkah (\textit{1-step continuous control}) yang terverifikasi serta menyediakan \textit{benchmark} evaluasi tetap (\textit{Validation}, \textit{Test}, dan \textit{OOD}).
+    \item Melatih dan membandingkan secara sistematis enam konfigurasi model DRL (Baseline PPO Sparse dan eksperimen E1--E5 berbasis PPO dan SAC) bersama \textit{Random Agent} sebagai batas bawah.
+    \item Menganalisis dinamika pelatihan, pola kesalahan (\textit{error analysis}), \textit{trade-off} akurasi terhadap biaya komputasi, serta ketahanan terhadap kondisi OOD.
+    \item Membangun dan men-\textit{deploy} aplikasi web interaktif (\url{https://aol-deepl.onrender.com/}) berbasis FastAPI, HTML5 Canvas, dan ONNX Runtime dengan konsistensi fisika penuh (\textit{zero physics mismatch}).
+\end{enumerate}
+
+\subsection{Ruang Lingkup}
+Ruang lingkup proyek dibatasi pada:
+\begin{itemize}[leftmargin=1.5em]
+    \item Simulasi bola basket 2D berukuran arena $800 \times 500$ piksel dengan gravitasi vertikal konstan, angin horizontal seragam ($w_x$), empat tipe kontur medan prosedural, serta 0--3 rintangan awan statis bersifat pantul elastis (hingga 4 awan pada uji OOD).
+    \item Formulasi kontrol satu langkah (\textit{single-shot continuous control}) dengan dua aksi kontinu: sudut luncur $\theta \in [10^\circ, 85^\circ]$ dan daya luncur $P \in [0, 1]$.
+    \item Eksperimen difokuskan pada dua keluarga algoritma DRL modern berbasis PyTorch (\textit{Stable-Baselines3}), yaitu \textit{Proximal Policy Optimization} (PPO) dan \textit{Soft Actor-Critic} (SAC).
+    \item Inferensi produksi pada aplikasi web menggunakan model aktor yang diekspor ke format ONNX Runtime agar ringan dijalankan di server \textit{cloud} berkapasitas memori terbatas.
+\end{itemize}
+
+% ==============================================================================
+% BAB 2: DATASET DAN PERSIAPAN DATA
+% ==============================================================================
+\section{Dataset dan Persiapan Data}
+
+\subsection{Sumber Dataset}
+Dalam paradigma \textit{Reinforcement Learning}, data tidak berbentuk kumpulan berkas statis berlabel seperti pada \textit{supervised learning}, melainkan berupa distribusi skenario lingkungan dan pengalaman interaksi $(s, a, r)$ yang dihasilkan secara dinamis selama pelatihan. Pada proyek ini, data berasal dari generator level prosedural buatan sendiri (\texttt{env/physics.py}) yang berjalan secara deterministik berdasarkan \textit{random seed}. Untuk menjamin evaluasi yang objektif, adil, dan dapat direproduksi (\textit{reproducible}), proyek ini juga membangkitkan tiga berkas \textit{benchmark} tetap berformat JSON melalui \texttt{env/benchmarks.py}, yaitu \texttt{val\_levels.json}, \texttt{test\_levels.json}, dan \texttt{ood\_levels.json}.
+
+\subsection{Karakteristik Data}
+Setiap skenario permainan (\texttt{LevelConfig}) mendefinisikan arena 2D berukuran $800 \times 500$ piksel dengan gravitasi $g = 500\text{ px/s}^2$, radius bola $12\text{ px}$, radius bukaan ring $24\text{ px}$ (diameter $48\text{ px}$ atau $2\times$ diameter bola), serta koefisien restitusi pantulan sebesar $0{,}78$ (awan), $0{,}75$ (papan pantul), dan $0{,}65$ (bibir ring). Setiap level dikonversi menjadi vektor observasi numerik berdimensi 30 bertipe \texttt{float32} sebagaimana dirinci pada Tabel~\ref{tab:obs_features}.
+
+\begin{table}[H]
+    \centering
+    \caption{Struktur Vektor Observasi (30 Fitur Numerik Ternormalisasi)}
+    \label{tab:obs_features}
+    \begin{tabularx}{\textwidth}{l c X}
+        \toprule
+        \textbf{Kelompok Fitur} & \textbf{Dimensi} & \textbf{Definisi dan Formula Normalisasi} \\
+        \midrule
+        Posisi Absolut Bola \& Ring & 4 & $x_{\text{ball}}/800,\; y_{\text{ball}}/500,\; x_{\text{hoop}}/800,\; y_{\text{hoop}}/500$ \\
+        Posisi Relatif Target & 2 & $(x_{\text{hoop}}-x_{\text{ball}})/800,\; (y_{\text{hoop}}-y_{\text{ball}})/500$ \\
+        Angin Horizontal & 1 & $w_x / 160$ (rentang $[-1, 1]$ pada distribusi latih, hingga $\pm 1{,}5$ pada OOD) \\
+        Sampel Elevasi Medan & 8 & $h(x_k)/500$ pada 8 titik merata antara $x_{\text{ball}}$ dan $x_{\text{hoop}}$ \\
+        Rintangan Awan (3 Slot) & 15 & Per slot (5 fitur): \texttt{active} $\in \{0,1\}$, $(c_x-x_{\text{ball}})/800$, $(c_y-y_{\text{ball}})/500$, $w_c/800$, $h_c/500$ \\
+        \midrule
+        \textbf{Total Dimensi State} & \textbf{30} & \texttt{Box(-2.0, 2.0, shape=(30,), float32)} \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Sementara itu, target/aksi yang diprediksi model adalah vektor kontinu 2 dimensi $a = [a_0, a_1] \in [-1, 1]^2$ yang dipetakan secara linear ke parameter peluncuran fisik:
+\begin{equation}
+    \theta = 10^\circ + \frac{a_0 + 1}{2}(85^\circ - 10^\circ), \qquad
+    P = \frac{a_1 + 1}{2}, \qquad
+    v_0 = 250 + P \cdot (950 - 250)\;\text{px/s}.
+\end{equation}
+
+\subsection{Distribusi Data}
+Level diklasifikasikan ke dalam beberapa tingkat kesulitan dan distribusi kontur medan (\textit{flat}, \textit{hill\_to\_valley}, \textit{valley\_to\_hill}, dan \textit{undulating}). Pada distribusi pelatihan standar (\texttt{random}), jumlah awan diambil secara seragam dari $\{0, 1, 2, 3\}$ dan angin horizontal $w_x \sim \mathcal{U}(-160, 160)\text{ px/s}^2$. Pada skenario eksperimen E5 (\texttt{cloud\_rich}), sampling awan dibobot menjadi $p = [0{,}15,\; 0{,}25,\; 0{,}30,\; 0{,}30]$ untuk $0, 1, 2, 3$ awan (sehingga $85\%$ level pelatihan mengandung rintangan awan).
+
+Distribusi aktual pada ketiga \textit{benchmark} tetap dirangkum pada Tabel~\ref{tab:benchmark_dist}.
+
+\begin{table}[H]
+    \centering
+    \caption{Distribusi Aktual Dataset Benchmark Tetap (Validation, Test, dan OOD)}
+    \label{tab:benchmark_dist}
+    \small
+    \begin{tabularx}{\textwidth}{l c c >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Split (Seed)} & \textbf{Total} & \textbf{Rentang $w_x$ (px/s$^2$)} & \textbf{Komposisi Kesulitan \& Awan} & \textbf{Komposisi Terrain} \\
+        \midrule
+        Validation (\texttt{10000}) & 200 & $[-155{,}0,\; 156{,}6]$ ($\bar{w}_x=8{,}9$) & Easy: 40, Medium: 60, Hard: 100. Awan: 0 (100), 1 (32), 2 (39), 3 (29). & Flat: 80, Valley-Hill: 42, Undulating: 40, Hill-Valley: 38. \\
+        \addlinespace
+        Test (\texttt{20000}) & 500 & $[-159{,}2,\; 157{,}4]$ ($\bar{w}_x=-1{,}3$) & Easy: 100, Medium: 150, Hard: 250. Awan: 0 (250), 1 (86), 2 (89), 3 (75). & Flat: 218, Hill-Valley: 102, Undulating: 97, Valley-Hill: 83. \\
+        \addlinespace
+        OOD Stress (\texttt{30000}) & 100 & $[-237{,}4,\; 239{,}2]$ ($\sigma=203{,}6$) & OOD: 100 (angin $|w_x| \in [170, 240]$, kemiringan $1{,}25\times$). Awan: 2 (42), 3 (28), 4 (30). & Flat: 30, Undulating: 28, Valley-Hill: 22, Hill-Valley: 20. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Kualitas Data}
+Karena seluruh data dibangkitkan oleh simulator deterministik, tidak terdapat nilai hilang (\textit{missing values}), duplikasi korup, maupun kesalahan pelabelan manual. Untuk menjaga kualitas fisik dan ketercapaian solusi (\textit{solvability}), generator menerapkan batasan geometris ketat (\textit{spawn clearance constraints}):
+\begin{itemize}[leftmargin=1.5em]
+    \item Awan hanya ditempatkan pada rentang horizontal $[x_{\text{ball}}+95,\; x_{\text{hoop}}-95]$ dengan jarak bebas vertikal minimal $48\text{ px}$ di atas kontur tanah.
+    \item Setiap awan wajib berjarak Euclidean minimal $105\text{ px}$ dari pusat bola dan pusat ring agar tidak menutup mulut ring atau menimpa posisi start bola.
+    \item Awan-awan tidak saling tumpang tindih (margin minimal $22\text{ px}$).
+\end{itemize}
+
+\subsection{Pra-pemrosesan Data}
+Seluruh transformasi fitur dibungkus dalam satu fungsi bersama \texttt{encode\_observation()} pada \texttt{env/basketball\_env.py} yang digunakan secara identik saat pelatihan RL maupun inferensi web/ONNX guna menjamin tidak adanya \textit{feature drift}:
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Normalisasi Skala Fitur:} Seluruh koordinat, jarak relatif, dimensi awan, dan kecepatan angin diskalakan terhadap konstanta arena ($800$, $500$) dan batas angin pelatihan ($160$) agar gradien jaringan saraf tetap stabil.
+    \item \textbf{Sampling Kontur Medan:} Tinggi medan kontinu (41 titik \textit{heightmap}) diringkas menjadi 8 sampel elevasi merata di sepanjang lintasan horizontal dari bola menuju ring.
+    \item \textbf{Fixed-Slot Encoding \& Pengurutan Awan:} Karena jumlah awan bervariasi (0--3), digunakan 3 slot tetap dengan \textit{zero-padding} untuk slot kosong. Daftar awan selalu diurutkan dari kiri ke kanan berdasarkan koordinat $c_x$ (\textit{permutation consistency}) sehingga konfigurasi rintangan yang sama selalu menghasilkan vektor fitur yang identik.
+\end{enumerate}
+
+\subsection{Pembagian Data (\textit{Train/Validation/Test/OOD Split})}
+Skema pembagian data dirancang menyerupai standar eksperimen \textit{deep learning}:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Training Set:} Level prosedural yang dihasilkan secara \textit{on-the-fly} dengan \textit{seed} acak tak terbatas selama 50.000--120.000 langkah pelatihan (\textit{timesteps}).
+    \item \textbf{Validation Set (200 level tetap):} Digunakan secara berkala setiap 5.000--10.000 langkah untuk memantau kurva belajar dan menyimpan \textit{checkpoint} terbaik.
+    \item \textbf{Test Set (500 level tetap):} Tidak pernah dilihat selama pelatihan maupun pemilihan \textit{checkpoint}, digunakan untuk evaluasi akhir yang objektif (100 Easy, 150 Medium, 250 Hard).
+    \item \textbf{OOD Stress Test Set (100 level tetap):} Dirancang khusus di luar distribusi latih (angin hingga $1{,}5\times$ batas latih, medan $1{,}25\times$ lebih curam, serta 2--4 awan) untuk menguji ketahanan dan batasan model.
+\end{itemize}
+
+\subsection{Potensi Bias dan Keterbatasan Data}
+Terdapat beberapa potensi bias dan keterbatasan yang perlu diperhatikan:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Bias Distribusi Terrain pada Test Set:} Karena level Easy selalu menggunakan medan \textit{flat}, proporsi medan \textit{flat} pada Test Set mencapai $43{,}6\%$ (218 dari 500 level), lebih tinggi dibanding tiga tipe medan berbukit lainnya. Oleh karena itu, metrik selalu dilaporkan per tingkat kesulitan (Easy, Medium, Hard) selain rata-rata keseluruhan.
+    \item \textbf{Kapasitas Slot Awan Terbatas:} Representasi observasi membatasi maksimal \texttt{MAX\_CLOUDS = 3} slot. Pada uji OOD yang memiliki 4 awan (30 dari 100 level OOD), awan keempat di sisi paling kanan otomatis terpotong dari observasi agen.
+    \item \textbf{Ketidakpastian Solvability 100\% pada Konfigurasi Awan Rapat:} Meskipun \textit{clearance constraint} menjamin ruang bebas di sekitar bola dan ring, kombinasi 3 awan sejajar dengan angin kencang tertentu dapat menyisakan koridor tembakan yang sangat sempit.
+\end{itemize}
+
+% ==============================================================================
+% BAB 3: DASAR DEEP LEARNING DAN MODEL
+% ==============================================================================
+\section{Dasar Deep Learning dan Model}
+
+\subsection{Konsep Teoritis Relevan}
+\paragraph{Formulasi 1-Step Continuous-Action MDP.}
+Pada permainan \textit{slingshot}, agen hanya mengambil satu keputusan kontinu sebelum bola dilepaskan; selanjutnya lintasan bola berjalan secara deterministik di dalam mesin fisika hingga episode berakhir (\texttt{terminated = True}). Secara matematis, masalah ini merupakan \textit{1-Step Markov Decision Process} (atau \textit{Continuous Contextual Bandit}) dengan ruang keadaan $\mathcal{S} \subset \mathbb{R}^{30}$ dan ruang aksi $\mathcal{A} = [-1, 1]^2$. Karena panjang horizon adalah satu langkah, faktor diskonto diatur ke $\gamma = 0{,}0$ sehingga nilai pengembalian sama persis dengan \textit{reward} langsung: $G_t = r_t$, dan fungsi nilai aksi mempelajari ekspektasi \textit{reward} secara langsung, $Q(s, a) = \mathbb{E}[r \mid s, a]$.
+
+\paragraph{Proximal Policy Optimization (PPO).}
+PPO \cite{schulman2017ppo} adalah algoritma \textit{on-policy actor-critic} yang memperbarui kebijakan stokastik $\pi_\theta(a \mid s)$ menggunakan data \textit{rollout} terbaru sambil membatasi besar perubahan kebijakan melalui \textit{clipped surrogate objective}. Sifat \textit{on-policy} membuat setiap pengalaman hanya dipakai selama beberapa \textit{epoch} lalu dibuang, sehingga efisiensi sampelnya cenderung lebih rendah pada masalah kontrol kontinu presisi tinggi.
+
+\paragraph{Soft Actor-Critic (SAC).}
+SAC \cite{haarnoja2018sac} adalah algoritma \textit{off-policy actor-critic} berbasis kerangka \textit{Maximum Entropy Reinforcement Learning}. SAC memaksimalkan kombinasi \textit{reward} dan entropi kebijakan:
+\begin{equation}
+    J(\pi) = \mathbb{E}_{(s,a)\sim\rho_\pi}\!\left[\, r(s,a) + \alpha \mathcal{H}\!\left(\pi(\cdot \mid s)\right) \,\right],
+\end{equation}
+dengan suhu entropi $\alpha > 0$ yang disesuaikan secara otomatis (\textit{automatic entropy tuning}). SAC menyimpan pengalaman lampau dalam \textit{experience replay buffer} dan melatih sepasang jaringan \textit{critic} kembar ($Q_{\phi_1}, Q_{\phi_2}$) untuk menekan bias estimasi berlebih (\textit{overestimation bias}), sehingga sangat unggul dalam efisiensi sampel dan eksplorasi ruang aksi kontinu.
+
+\subsection{Arsitektur Terpilih dan Komponen Model}
+Seluruh model dibangun menggunakan \textit{Multi-Layer Perceptron} (MLP) pada PyTorch melalui \textit{Stable-Baselines3} \cite{raffin2021sb3} karena input merupakan vektor fitur numerik terstruktur berdimensi 30.
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Arsitektur PPO (\texttt{ActorCriticPolicy}):} Memiliki dua cabang MLP terpisah untuk \textit{policy network} dan \textit{value network} dengan konfigurasi \texttt{[64, 64]} dan fungsi aktivasi \texttt{Tanh}. Lapisan keluaran \texttt{action\_net} menghasilkan 2 nilai rata-rata aksi (dipotong ke $[-1, 1]$ saat inferensi deterministik) disertai parameter log-standar deviasi terlatih, sedangkan \texttt{value\_net} menghasilkan 1 skalar estimasi nilai $V(s)$. Total parameter: $12.485$.
+    \item \textbf{Arsitektur SAC (\texttt{SACPolicy}):} Terdiri atas satu jaringan \textit{Actor} (input $30 \rightarrow$ dua lapisan tersembunyi dengan aktivasi \texttt{ReLU} $\rightarrow$ kepala $\mu \in \mathbb{R}^2$ dan $\log\sigma \in \mathbb{R}^2$, diikuti fungsi \textit{squashing} $\tanh$ agar keluaran selalu berada dalam $[-1, 1]^2$), serta dua jaringan \textit{Critic} kembar (\texttt{qf0}, \texttt{qf1}) dan dua \textit{Target Critic} yang menerima konkatenasi $(s, a) \in \mathbb{R}^{32}$ dan menghasilkan skalar estimasi $Q(s, a)$. Variasi kapasitas yang diuji adalah \texttt{[64, 64]} ($31.752$ parameter), \texttt{[128, 128]} ($104.456$ parameter), dan \texttt{[256, 256]} ($372.744$ parameter).
+\end{itemize}
+
+\subsection{Fungsi Loss}
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{PPO Loss:} Gabungan \textit{clipped policy surrogate loss}, \textit{value function MSE loss}, dan bonus entropi:
+    \begin{equation}
+        \mathcal{L}_{\text{PPO}}(\theta) = \mathbb{E}_t \Big[ -\min\!\big(\rho_t(\theta)\hat{A}_t,\; \text{clip}(\rho_t(\theta), 1-\epsilon, 1+\epsilon)\hat{A}_t\big) + c_1 (V_\theta(s_t) - r_t)^2 - c_2 \mathcal{H}(\pi_\theta(\cdot|s_t)) \Big],
+    \end{equation}
+    dengan $\rho_t(\theta) = \frac{\pi_\theta(a_t|s_t)}{\pi_{\theta_{\text{old}}}(a_t|s_t)}$, $\epsilon = 0{,}2$, $c_1 = 0{,}5$, dan $c_2 = 0{,}01$.
+    \item \textbf{SAC Loss:} Karena $\gamma = 0{,}0$, target Bellman menyederhana menjadi $y = r$. Masing-masing \textit{critic} meminimalkan \textit{Mean Squared Error}:
+    \begin{equation}
+        \mathcal{L}_Q(\phi_i) = \mathbb{E}_{(s,a,r)\sim\mathcal{D}}\!\left[\frac{1}{2}\big(Q_{\phi_i}(s, a) - r\big)^2\right], \quad i \in \{1, 2\},
+    \end{equation}
+    sementara \textit{actor} meminimalkan:
+    \begin{equation}
+        \mathcal{L}_\pi(\theta) = \mathbb{E}_{s\sim\mathcal{D},\, a\sim\pi_\theta}\!\left[\alpha \log \pi_\theta(a \mid s) - \min_{i=1,2} Q_{\phi_i}(s, a)\right].
+    \end{equation}
+\end{itemize}
+
+\subsection{Optimizer dan Strategi Pelatihan}
+Semua jaringan PPO dan SAC dilatih menggunakan optimizer \textbf{Adam} dengan \textit{learning rate} $\eta = 3 \times 10^{-4}$. Strategi pelatihan kunci meliputi:
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Perancangan Fungsi Reward (\textit{Sparse} vs \textit{Dense}):}
+    \begin{itemize}
+        \item \textit{Sparse Reward:} $r = +10{,}0$ jika masuk ring, $0{,}0$ jika gagal.
+        \item \textit{Dense Shaped Reward:}
+        \begin{equation}
+            r = 2{,}0 \exp\!\left(-\frac{d_{\min}}{110{,}0}\right) + 10{,}0\cdot\mathbb{I}_{\text{scored}} + 1{,}0\cdot\mathbb{I}_{\text{swish}} - 0{,}3\cdot\mathbb{I}_{\neg\text{scored}\,\land\,\text{cloud\_hit}},
+        \end{equation}
+        di mana $d_{\min}$ adalah jarak Euclidean minimum lintasan bola terhadap pusat ring. Penalti $-0{,}3$ hanya diberikan jika pantulan awan berujung gagal, sehingga \textit{cloud-bounce trick shot} tetap mendapat imbalan penuh.
+    \end{itemize}
+    \item \textbf{Pemilihan Checkpoint Berbasis Validasi:} Setiap 5.000 (atau 10.000 pada E5) langkah, kebijakan dievaluasi secara deterministik pada 200 level validasi tetap; \textit{checkpoint} terbaik disimpan berdasarkan \textit{Validation Success Rate} tertinggi (dan \textit{Mean Reward} sebagai pemecah seri).
+    \item \textbf{Eksplorasi Strategi Data:} Dibandingkan antara pelatihan acak langsung (\texttt{random}), \textit{curriculum learning} bertahap (\texttt{easy} $\rightarrow$ \texttt{medium} $\rightarrow$ \texttt{random}), serta sampling kaya rintangan (\texttt{cloud\_rich}, 85\% level berawan).
+\end{enumerate}
+
+\subsection{Justifikasi Pemilihan Model}
+Pemilihan MLP berbasis PPO dan SAC didasarkan pada dua pertimbangan utama: (1) ruang observasi berupa 30 fitur numerik tabular membuat MLP jauh lebih ringan, cepat dilatih di CPU, dan tepat guna dibandingkan CNN berbasis citra piksel; serta (2) membandingkan PPO (\textit{on-policy}) dan SAC (\textit{off-policy}) memberikan kontras ilmiah yang jelas mengenai pengaruh \textit{replay buffer}, regulasi entropi, dan pemodelan $Q(s, a)$ kontinu terhadap ketepatan tembakan proyektil.
+
+% ==============================================================================
+% BAB 4: PERANCANGAN DAN IMPLEMENTASI SISTEM
+% ==============================================================================
+\section{Perancangan dan Implementasi Sistem}
+
+\subsection{Arsitektur Sistem}
+Sistem dirancang dalam arsitektur \textit{end-to-end} yang terbagi atas tiga tahap utama: (1) pelatihan \textit{offline} berbasis PyTorch/SB3 pada mesin fisika Python murni, (2) ekspor jaringan aktor terlatih ke format ONNX beserta verifikasi paritas numerik, dan (3) layanan web interaktif berbasis FastAPI + ONNX Runtime + HTML5 Canvas yang di-\textit{deploy} menggunakan kontainer Docker.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    font=\footnotesize,
+    >=Stealth,
+    box/.style={
+        draw=black,
+        line width=0.6pt,
+        rounded corners=2pt,
+        align=center,
+        inner sep=6pt,
+        minimum height=1.15cm,
+        fill=white
+    },
+    stage/.style={
+        draw=black,
+        dashed,
+        line width=0.5pt,
+        rounded corners=3pt,
+        inner sep=9pt
+    },
+    arr/.style={->, line width=0.65pt, black},
+    biarr/.style={<->, line width=0.65pt, black},
+    lbl/.style={font=\scriptsize, align=center}
+]
+    % --- STAGE 1: OFFLINE TRAINING ---
+    \node[box, text width=5.2cm] (env) at (-4.1, 0) {
+        \textbf{2D Physics \& Gymnasium Env}\\
+        \texttt{env/physics.py}, \texttt{basketball\_env.py}
+    };
+    \node[box, text width=5.2cm] (drl) at (4.1, 0) {
+        \textbf{DRL Training (PyTorch + SB3)}\\
+        PPO (\textit{On-Policy}) \& SAC (\textit{Off-Policy})
+    };
+    \draw[biarr] (env.east) -- node[above=2pt, lbl] {state, reward} node[below=2pt, lbl] {action $[\theta, P]$} (drl.west);
+
+    \node[anchor=south west, font=\footnotesize\bfseries] (t1) at ([yshift=5pt]env.north west) {1. Offline Training (Python Headless)};
+    \node[stage, fit=(env)(drl)(t1)] (s1) {};
+
+    % --- STAGE 2: EXPORT & EVALUATION ---
+    \node[box, text width=5.2cm] (onnx) at (-4.1, -3.95) {
+        \textbf{ONNX Export \& Parity Check}\\
+        Opset 17 (\texttt{max diff} $< 10^{-6}$)
+    };
+    \node[box, text width=5.2cm] (eval) at (4.1, -3.95) {
+        \textbf{Benchmark Evaluation}\\
+        Val (200), Test (500), OOD (100)
+    };
+    \draw[arr] (onnx.east) -- node[above=2pt, lbl] {verifikasi} (eval.west);
+
+    \node[anchor=south west, font=\footnotesize\bfseries] (t2) at ([yshift=5pt]onnx.north west) {2. Model Export \& Offline Evaluation};
+    \node[stage, fit=(onnx)(eval)(t2)] (s2) {};
+
+    % Connector S1 -> S2 (vertical, centered)
+    \draw[arr] (s1.south) -- node[right=6pt, lbl] {Checkpoint (\texttt{.zip}) \& Logs (\texttt{.csv})} (s2.north);
+
+    % --- STAGE 3: LIVE CLOUD WEB APP ---
+    \node[box, text width=3.25cm] (ui) at (-5.0, -7.75) {
+        \textbf{HTML5 Canvas UI}\\
+        Slingshot \& Sandbox
+    };
+    \node[box, text width=3.55cm] (api) at (0.0, -7.75) {
+        \textbf{FastAPI + ONNX}\\
+        Inferensi $< 0{,}02\text{ ms}$
+    };
+    \node[box, text width=3.25cm] (sim) at (5.0, -7.75) {
+        \textbf{Physics Rollout}\\
+        \texttt{env/physics.py} (60 FPS)
+    };
+
+    \draw[arr] (ui.east) -- node[above=2pt, lbl] {JSON} (api.west);
+    \draw[arr] (api.east) -- node[above=2pt, lbl] {$(\theta, P)$} (sim.west);
+    \draw[arr] (sim.south) -- ++(0,-0.42) -| node[pos=0.25, below=2pt, lbl] {Lintasan (\textit{trajectory}), skor, dan telemetri} (ui.south);
+
+    \node[anchor=south west, font=\footnotesize\bfseries] (t3) at ([yshift=5pt]ui.north west) {3. Live Cloud Web Application (\url{https://aol-deepl.onrender.com/})};
+    \path (sim.south) ++(0,-0.80) coordinate (s3bot);
+    \node[stage, fit=(ui)(api)(sim)(t3)(s3bot)] (s3) {};
+
+    % Connector S2 -> S3 (vertical, centered)
+    \draw[arr] (s2.south) -- node[right=6pt, lbl] {Model Aktor Ringan (\texttt{models/*.onnx}, 26--82 KB)} (s3.north);
+\end{tikzpicture}
+\caption{Arsitektur \textit{End-to-End} Sistem Pelatihan, Ekspor ONNX, dan Aplikasi Web Interaktif}
+\label{fig:sys_arch}
+\end{figure}
+
+\subsection{Alur Kerja Aplikasi (\textit{Application Workflow})}
+Aplikasi web menyediakan dua mode utama pada satu antarmuka terpadu:
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Mode Human Slingshot:} Pengguna menarik bola secara interaktif menggunakan mouse/sentuhan untuk menentukan sudut dan daya tembak. Permintaan dikirim ke \texttt{POST /api/shoot}, disimulasikan oleh \texttt{env/physics.py}, dan lintasan dianimasikan pada 60 FPS.
+    \item \textbf{Mode AI DRL Agent:} Pengguna memilih salah satu model terlatih melalui \textit{Model Switcher} lalu menekan \textit{AI Shoot} atau \textit{Auto-Play}. Permintaan dikirim ke \texttt{POST /api/ai-shoot}; \textit{backend} menormalisasi state via \path{encode_observation()}, menjalankan inferensi ONNX Runtime untuk menghasilkan $[a_0, a_1]$, mengonversi aksi ke $(\theta, P)$ via \path{decode_action()}, menjalankan simulasi fisika lengkap, dan mengirimkan lintasan, peristiwa pantulan, serta telemetri latensi ke antarmuka.
+    \item \textbf{Environment Sandbox:} Pengguna dapat memodifikasi tingkat kesulitan (\textit{Random, Easy, Medium, Hard, OOD}), tipe kontur medan, slider angin kustom ($[-240, +240]\text{ px/s}^2$), jumlah awan (0--3), visibilitas \textit{hitbox}, serta tombol \textit{Retry Same} untuk membandingkan beberapa model pada level yang persis sama.
+\end{enumerate}
+
+\subsection{Integrasi Model dan Konsistensi Fisika}
+Untuk mencegah ketidaksinkronan antara lingkungan pelatihan dan demonstrasi web (\textit{Zero Physics Mismatch}), \textit{backend} FastAPI mengimpor modul \path{env/physics.py} dan \path{env/basketball_env.py} secara langsung tanpa menulis ulang logika fisika di JavaScript. Jaringan aktor diekspor melalui \texttt{PPOActorWrapper} dan \texttt{SACActorWrapper} (hanya bobot inferensi deterministik tanpa \textit{critic} maupun \textit{replay buffer}) ke ONNX Opset 17. Setiap berkas \texttt{.onnx} diverifikasi secara otomatis terhadap keluaran \path{model.predict(obs, deterministic=True)} milik PyTorch pada 50 level validasi, dengan selisih absolut maksimum seluruh model berada di kisaran $1{,}19\times 10^{-7}$ hingga $3{,}58\times 10^{-7}$ (jauh di bawah ambang toleransi $10^{-4}$).
+
+\subsection{Framework Pengembangan serta Lingkungan Perangkat Keras dan Lunak}
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Perangkat Keras Pelatihan \& Evaluasi:} Prosesor AMD Ryzen 7 8700F (8-Core, 16-Thread), RAM 64 GB (63,6 GB tersedia), sistem operasi Windows 11. Pelatihan MLP berukuran kecil dijalankan pada CPU (\texttt{torch.set\_num\_threads(4)}) karena overhead transfer CPU--GPU justru lebih lambat untuk simulasi langkah tunggal berdimensi 30.
+    \item \textbf{Perangkat Lunak Pelatihan:} Python 3.12.10, PyTorch 2.15.0+cpu, Stable-Baselines3 2.9.2, Gymnasium 1.4.0, NumPy, Pandas, Matplotlib, ONNX, ONNX Runtime 1.32.0, dan Pytest.
+    \item \textbf{Perangkat Lunak Produksi (Docker):} Image \texttt{python:3.12-slim} yang hanya memasang \texttt{requirements-web.txt} (FastAPI 0.165.2, Uvicorn, Pydantic, NumPy, Gymnasium, ONNX Runtime) tanpa perlu menyertakan pustaka PyTorch berukuran $\sim 2\text{ GB}$, dan di-\textit{deploy} secara publik di Render (\url{https://aol-deepl.onrender.com/}).
+\end{itemize}
+
+\subsection{Detail Implementasi dan Verifikasi Pengujian Otomatis}
+Keandalan kode diverifikasi melalui 11 kasus uji otomatis menggunakan \texttt{pytest} (\path{tests/test_env.py}, \path{tests/test_training_pipeline.py}, dan \path{tests/test_web.py}) yang seluruhnya lulus ($11/11$ \textit{passed}), mencakup validasi parabola \textit{swish} analitik, pembelokan angin, pantulan awan elastis, penolakan skor dari arah bawah ke atas, pemeriksaan standar \path{gymnasium.utils.env_checker.check_env}, ekspor ONNX \textit{end-to-end}, serta uji integrasi seluruh endpoint API FastAPI. Tampilan antarmuka aplikasi web yang beroperasi diperlihatkan pada Gambar~\ref{fig:webapp}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\textwidth]{figures/webapp_screenshot.jpg}
+    \caption{Tampilan Aplikasi Web Interaktif \textit{2D Wind \& Obstacle Basketball --- Deep RL} pada \url{https://aol-deepl.onrender.com/} yang menampilkan arena HTML5 Canvas, indikator HUD (angin, terrain, awan, difficulty), panel kontrol mode Human/AI, \textit{Environment Sandbox}, dan telemetri tembakan.}
+    \label{fig:webapp}
+\end{figure}
+
+% ==============================================================================
+% BAB 5: METODOLOGI EKSPERIMEN
+% ==============================================================================
+\section{Metodologi Eksperimen}
+
+\subsection{Pertanyaan Riset}
+Eksperimen dirancang secara terstruktur untuk menjawab empat pertanyaan riset utama:
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{RQ1 (Reward Shaping):} Apakah penambahan \textit{dense proximity reward} meningkatkan kecepatan konvergensi dan akurasi pada algoritma \textit{on-policy} PPO dibandingkan \textit{sparse reward}?
+    \item \textbf{RQ2 (Algoritma On-Policy vs Off-Policy):} Seberapa besar peningkatan efisiensi sampel dan akurasi ketika beralih dari PPO (\textit{on-policy}) ke SAC (\textit{off-policy}) pada fungsi \textit{reward} yang sama?
+    \item \textbf{RQ3 (Strategi Pelatihan \& Kapasitas Jaringan):} Apakah penerapan \textit{curriculum learning} (Easy $\rightarrow$ Medium $\rightarrow$ Random) atau pembesaran kapasitas jaringan MLP (\texttt{[64, 64]} $\rightarrow$ \texttt{[256, 256]}) memperbaiki performa pada level berawan yang kompleks?
+    \item \textbf{RQ4 (Optimasi Distribusi Data \& Kapasitas Seimbang):} Apakah kombinasi kapasitas menengah \texttt{[128, 128]}, durasi latih lebih panjang (120k langkah), dan sampling \texttt{cloud\_rich} (85\% level berawan) mampu mengatasi hambatan rintangan awan tanpa mengorbankan performa pada level Easy/Medium?
+\end{enumerate}
+
+\subsection{Konfigurasi Baseline dan Skenario Eksperimen}
+Setiap eksperimen mengubah variabel yang jelas terhadap konfigurasi acuan, ditambah \textit{Random Agent} (aksi acak seragam di $[-1, 1]^2$) sebagai batas bawah performa tanpa pembelajaran. Ringkasan lengkap skenario eksperimen disajikan pada Tabel~\ref{tab:exp_scenarios}.
+
+\begin{table}[H]
+    \centering
+    \caption{Rancangan Skenario dan Variabel Eksperimen (Baseline + E1--E5)}
+    \label{tab:exp_scenarios}
+    \small
+    \begin{tabularx}{\textwidth}{l l l c c >{\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{ID} & \textbf{Algo} & \textbf{Reward} & \textbf{MLP} & \textbf{Steps} & \textbf{Variabel Diubah \& Alasan Perubahan} \\
+        \midrule
+        Random & --- & --- & --- & 0 & Batas bawah (\textit{lower bound}) tanpa pembelajaran. \\
+        Baseline & PPO & Sparse & $[64,64]$ & 80k & Acuan awal: menguji kemampuan belajar PPO hanya dari sinyal skor biner ($+10$ / $0$). \\
+        E1 & PPO & Dense & $[64,64]$ & 80k & \textbf{Reward Shaping:} Sparse $\rightarrow$ Dense untuk menguji apakah sinyal jarak mempercepat konvergensi PPO. \\
+        E2 & SAC & Dense & $[64,64]$ & 50k & \textbf{Algoritma:} PPO $\rightarrow$ SAC (\textit{off-policy + replay buffer}) untuk menguji efisiensi sampel kontrol kontinu. \\
+        E3 & SAC & Dense & $[64,64]$ & 50k & \textbf{Curriculum:} Direct \texttt{random} $\rightarrow$ bertahap Easy (0--12k), Medium (12k--26k), Random (26k--50k). \\
+        E4 & SAC & Dense & $[256,256]$ & 50k & \textbf{Kapasitas Jaringan:} $[64,64] \rightarrow [256,256]$ untuk menguji kebutuhan representasi non-linear dan \textit{trade-off} komputasi. \\
+        E5 & SAC & Dense & $[128,128]$ & 120k & \textbf{Tuned + Data Sampling:} Kapasitas seimbang $[128,128]$, durasi 120k, dan distribusi \texttt{cloud\_rich} (85\% awan) berdasarkan analisis error E2--E4. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Hyperparameter Pelatihan}
+Seluruh eksperimen menggunakan \textit{random seed} tetap (\texttt{seed = 42}) dan \textit{learning rate} $\eta = 3 \times 10^{-4}$ agar perbandingan terkendali. Rincian hyperparameter PPO dan SAC tercantum pada Tabel~\ref{tab:hyperparams}.
+
+\begin{table}[H]
+    \centering
+    \caption{Konfigurasi Hyperparameter Algoritma PPO dan SAC}
+    \label{tab:hyperparams}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Hyperparameter} & \textbf{PPO (Baseline, E1)} & \textbf{SAC (E2, E3, E4, E5)} \\
+        \midrule
+        Optimizer \& Learning Rate & Adam, $3 \times 10^{-4}$ & Adam, $3 \times 10^{-4}$ \\
+        Discount Factor ($\gamma$) & $0{,}0$ (1-step MDP) & $0{,}0$ (1-step MDP) \\
+        Batch Size & $64$ & $256$ \\
+        Buffer / Rollout & \texttt{n\_steps=1024}, \texttt{n\_epochs=10} & \texttt{buffer\_size=max(100k, steps)} \\
+        Exploration / Entropy & \texttt{ent\_coef=0.01}, \texttt{clip\_range=0.2} & \texttt{ent\_coef="auto"}, \texttt{learning\_starts=1000} \\
+        Update Frequency & Per 1.024 langkah (\textit{on-policy}) & \texttt{train\_freq=1}, \texttt{gradient\_steps=1} \\
+        Aktivasi Hidden Layer & \texttt{Tanh} (default SB3 PPO) & \texttt{ReLU} (default SB3 SAC) \\
+        Frekuensi Validasi & Setiap 5.000 langkah & Setiap 5.000 (E2--E4) / 10.000 (E5) \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Metrik Evaluasi dan Prosedur Eksperimen}
+Metrik dipilih sesuai sifat masalah kontrol proyektil kontinu:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Success Rate / Hit Rate (\%):} Persentase tembakan masuk ring pada keseluruhan Test Set (500 level), dipecah per kesulitan (Easy, Medium, Hard), serta pada OOD Stress Test (100 level).
+    \item \textbf{Mean Episode Reward (Dense Metric):} Rata-rata \textit{reward} menggunakan fungsi \textit{dense} yang sama bagi semua model agar perbandingan adil.
+    \item \textbf{Mean Minimum Distance to Hoop (px):} Jarak terdekat rata-rata lintasan bola ke pusat ring untuk mengukur kedekatan fisik tembakan yang gagal.
+    \item \textbf{Shot Style Breakdown (\%):} Proporsi keberhasilan berdasarkan gaya tembakan: \textit{Clean Swish} (tanpa sentuhan), \textit{Bank-Shot} (pantulan papan/rim), dan \textit{Cloud Trick-Shot} (memantul awan lalu masuk ring).
+    \item \textbf{Biaya Komputasi:} Waktu pelatihan (detik), jumlah parameter, ukuran model (\texttt{.zip} dan \texttt{.onnx} dalam KB), serta rata-rata latensi inferensi per tembakan (ms).
+\end{itemize}
+Prosedur eksperimen mengikuti urutan baku: (1) pembangkitan \textit{benchmark} tetap, (2) pelatihan setiap model dengan pencatatan log validasi dan loss ke \texttt{results/history\_*.csv}, (3) ekspor otomatis \textit{checkpoint} terbaik ke ONNX dan verifikasi paritas numerik, serta (4) evaluasi terpusat seluruh model melalui \texttt{training/evaluate.py} dan visualisasi lewat \texttt{training/plot\_results.py}.
+
+% ==============================================================================
+% BAB 6: HASIL EKSPERIMEN
+% ==============================================================================
+\section{Hasil Eksperimen}
+
+\subsection{Hasil Pelatihan dan Validasi}
+Perkembangan performa validasi (\textit{Validation Hit Rate} dan \textit{Validation Mean Reward}) selama pelatihan pada 200 level validasi tetap diperlihatkan pada Gambar~\ref{fig:train_curves}, sedangkan dinamika optimasi (\textit{Critic/Value Loss} dan \textit{Actor/Policy Loss}) yang terekam pada \texttt{history\_*.csv} diperlihatkan pada Gambar~\ref{fig:train_losses}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figures/01_training_curves.png}
+    \caption{Kurva progres validasi pada 200 level tetap: \textit{Validation Hit Rate} (\%) dan \textit{Validation Mean Reward} terhadap jumlah \textit{timesteps} pelatihan.}
+    \label{fig:train_curves}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figures/06_training_losses.png}
+    \caption{Dinamika optimasi pelatihan yang terekam: \textit{Critic / Value Loss} (kiri) dan \textit{Actor / Policy Gradient Loss} (kanan) seluruh eksperimen.}
+    \label{fig:train_losses}
+\end{figure}
+
+Pada \textit{Validation Set}, model \textbf{E5 (SAC Tuned)} mencapai akurasi validasi tertinggi sebesar \textbf{77,0\%} (mean reward $9{,}3429$) yang sudah tercapai pada langkah ke-50.000 dan stabil pada kisaran 73,5\%--77,0\% hingga langkah ke-120.000. \textbf{E2 (SAC 64$\times$64)} mencapai puncak validasi 71,0\% pada 25.000 langkah, diikuti \textbf{E4 (SAC 256$\times$256)} sebesar 70,0\% pada 35.000 langkah, dan \textbf{E3 (SAC Curriculum)} sebesar 53,0\% pada 45.000 langkah. Sebaliknya, \textbf{Baseline PPO (Sparse)} meningkat perlahan hingga 44,5\% pada akhir pelatihan (80.896 langkah), sedangkan \textbf{E1 (PPO Dense)} gagal berkembang dengan puncak validasi hanya 1,5\% pada langkah ke-5.000 lalu stagnan di 0,0\%--1,0\%.
+
+\subsection{Hasil Pengujian (Test Set \& OOD) dan Perbandingan Model}
+Tabel~\ref{tab:test_results} menyajikan hasil evaluasi lengkap seluruh model pada 500 level \textit{Test Set} (belum pernah dilihat) dan 100 level \textit{OOD Stress Test}. Perbandingan visual antar tingkat kesulitan disajikan pada Gambar~\ref{fig:test_diff}, sedangkan komposisi gaya tembakan diperlihatkan pada Gambar~\ref{fig:shot_style}.
+
+\begin{table}[H]
+    \centering
+    \caption{Perbandingan Performa Seluruh Model pada Test Set (500 Level) dan OOD Stress Test (100 Level)}
+    \label{tab:test_results}
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{l c c c c c c c c}
+        \toprule
+        \textbf{Model} & \textbf{Val} & \textbf{Test} & \textbf{Easy} & \textbf{Med} & \textbf{Hard} & \textbf{OOD} & \textbf{Mean Rew} & \textbf{MinDist} \\
+         & (\%) & (\%) & (\%) & (\%) & (\%) & (\%) & (Test) & (px) \\
+        \midrule
+        Random Agent & --- & 1,6 & 3,0 & 1,33 & 1,2 & 0,0 & 0,6355 & 217,28 \\
+        Baseline: PPO (Sparse) & 44,5 & 47,8 & 53,0 & 64,0 & 36,0 & 14,0 & 6,3062 & 60,84 \\
+        E1: PPO (Dense) & 1,5 & 0,4 & 0,0 & 0,0 & 0,8 & 0,0 & 0,7459 & 131,24 \\
+        E2: SAC (Dense, 64$\times$64) & 71,0 & 70,0 & \textbf{100,0} & 99,33 & 40,4 & 16,0 & 8,5450 & 55,10 \\
+        E3: SAC + Curriculum & 53,0 & 52,6 & \textbf{100,0} & \textbf{100,0} & 5,2 & 5,0 & 6,4947 & 91,36 \\
+        E4: SAC (256$\times$256) & 70,0 & 68,6 & \textbf{100,0} & 98,67 & 38,0 & 9,0 & 8,3752 & 60,20 \\
+        \textbf{E5: SAC Tuned (Best)} & \textbf{77,0} & \textbf{75,4} & \textbf{100,0} & 98,0 & \textbf{52,0} & \textbf{18,0} & \textbf{9,1537} & \textbf{46,99} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\textwidth]{figures/02_test_comparison_by_difficulty.png}
+    \caption{Perbandingan \textit{Hit Rate} (\%) antar model berdasarkan tingkat kesulitan Test Set (Easy, Medium, Hard) dan OOD Stress Test.}
+    \label{fig:test_diff}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{figures/03_shot_style_breakdown.png}
+    \caption{Rincian strategi tembakan yang dipelajari masing-masing model pada Test Set (\textit{Clean Swish}, \textit{Bank-Shot}, dan \textit{Cloud Trick-Shot}).}
+    \label{fig:shot_style}
+\end{figure}
+
+Menariknya, seluruh model SAC secara alami menemukan strategi \textit{bank-shot} (memantul papan pantul/rim) sebagai mekanisme skor paling dominan (misalnya 75,0\% dari total 75,4\% skor pada E5, dibanding hanya 0,2\% \textit{clean swish} dan 0,2\% \textit{cloud trick-shot}), sementara Baseline PPO Sparse mencatat proporsi \textit{clean swish} tertinggi sebesar 9,0\% dari total 47,8\% skor.
+
+\subsection{Performa Komputasi}
+Tabel~\ref{tab:comp_cost} merangkum biaya komputasi pelatihan, ukuran berkas, paritas ekspor ONNX, serta latensi inferensi CPU pada ONNX Runtime. Hubungan \textit{trade-off} antara akurasi pengujian, waktu pelatihan, dan ukuran model ONNX divisualisasikan pada Gambar~\ref{fig:tradeoff}.
+
+\begin{table}[H]
+    \centering
+    \caption{Perbandingan Biaya Komputasi, Ukuran Model, dan Latensi Inferensi}
+    \label{tab:comp_cost}
+    \footnotesize
+    \setlength{\tabcolsep}{4.5pt}
+    \begin{tabular}{l r r r r r c}
+        \toprule
+        \textbf{Model} & \textbf{Train} & \textbf{Params} & \textbf{ZIP} & \textbf{ONNX} & \textbf{Infer} & \textbf{Max Diff} \\
+         & (detik) &  & (KB) & (KB) & (ms) & (ONNX vs PT) \\
+        \midrule
+        Random Agent & 0,00 & 0 & --- & --- & 0,0022 & --- \\
+        Baseline: PPO (Sparse) & 105,69 & 12.485 & 179,27 & 25,94 & 0,0141 & $2{,}38 \times 10^{-7}$ \\
+        E1: PPO (Dense) & 75,02 & 12.485 & 179,25 & 25,94 & 0,0128 & $1{,}49 \times 10^{-7}$ \\
+        E2: SAC (64$\times$64) & 235,85 & 31.752 & 320,75 & 25,68 & 0,0136 & $2{,}53 \times 10^{-7}$ \\
+        E3: SAC + Curriculum & 233,20 & 31.752 & 320,75 & 25,68 & 0,0134 & $1{,}19 \times 10^{-7}$ \\
+        E4: SAC (256$\times$256) & 388,37 & 372.744 & 3.251,95 & 291,19 & 0,0162 & $3{,}58 \times 10^{-7}$ \\
+        E5: SAC Tuned (128$\times$128) & 695,56 & 104.456 & 945,76 & 82,19 & 0,0136 & $2{,}98 \times 10^{-7}$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{figures/05_tradeoff_accuracy_vs_cost.png}
+    \caption{\textit{Trade-off} performa akurasi pengujian terhadap waktu pelatihan (detik) dan ukuran berkas ONNX (ukuran gelembung).}
+    \label{fig:tradeoff}
+\end{figure}
+
+% ==============================================================================
+% BAB 7: ANALISIS DAN DISKUSI
+% ==============================================================================
+\section{Analisis dan Diskusi}
+
+\subsection{Perilaku Model dan Fenomena Pelatihan}
+Analisis kurva validasi (Gambar~\ref{fig:train_curves}) dan kurva loss pelatihan (Gambar~\ref{fig:train_losses}) menyingkap empat fenomena penting:
+
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Kegagalan Reward Shaping pada PPO (E1 --- \textit{Reward Hacking} / Optimum Lokal):}
+    Berlawanan dengan hipotesis awal RQ1, penambahan \textit{dense proximity reward} pada PPO justru menyebabkan kolaps performa dari 47,8\% (Baseline Sparse) menjadi 0,4\% (E1). Pada Gambar~\ref{fig:train_losses}, \textit{value loss} E1 turun drastis mendekati $0{,}25$--$0{,}89$ sementara rata-rata \textit{reward} validasi stagnan di $1{,}12$--$1{,}33$ (dengan \texttt{MinDist} turun dari $117{,}8\text{ px}$ ke $63{,}4\text{ px}$). Artinya, PPO \textit{on-policy} dengan pembaruan terklip menemukan optimum lokal yang aman: menembakkan bola melampaui atau mendekati area ring (\textit{Overshoot / Out of Bounds} sebanyak 289 dari 498 kegagalan) untuk memanen \textit{proximity reward} stabil sekitar $1{,}2$ tanpa berani mengeksplorasi sudut presisi tinggi untuk memperoleh bonus skor $+10$. Pada Baseline PPO Sparse, karena satu-satunya gradien positif berasal dari skor $+10$, \textit{value loss} terus meningkat seiring bertambahnya varians keberhasilan (hingga $15{,}27$), namun kebijakan tetap terdorong menuju tembakan yang benar-benar masuk (47,8\%).
+
+    \item \textbf{Keunggulan Sample Efficiency SAC (E2 vs Baseline):}
+    Menjawab RQ2, peralihan dari PPO ke SAC (\texttt{e2\_sac\_shaped}) melonjakkan akurasi uji menjadi 70,0\% hanya dalam 50.000 langkah (lebih sedikit dari 80.000 langkah PPO), termasuk penguasaan hampir sempurna pada level Easy (100,0\%) dan Medium (99,33\%). Hal ini terjadi karena (a) \textit{replay buffer} memungkinkan setiap transisi digunakan berulang kali untuk melatih fungsi $Q(s, a)$ secara padat, dan (b) optimasi entropi otomatis mencegah kebijakan kolaps terlalu dini ke optimum lokal \textit{proximity reward}. Pada Gambar~\ref{fig:train_losses}, \textit{actor loss} SAC menurun konsisten dari $-1{,}8$ menuju $-4{,}0$ (mencerminkan naiknya ekspektasi $Q(s,a)$), sedangkan \textit{critic loss} tetap berada pada rentang wajar $9$--$13$ karena skala \textit{reward} melompat tajam antara gagal ($\approx 1$) dan skor ($\approx 12$).
+
+    \item \textbf{Kekakuan Curriculum Learning pada Off-Policy SAC (E3):}
+    Menjawab RQ3, E3 (\textit{curriculum} Easy $\rightarrow$ Medium $\rightarrow$ Random) menguasai Easy (100\%) dan Medium (100\%) dengan sempurna, tetapi anjlok drastis pada level Hard berawan (hanya 5,2\%, dibandingkan 40,4\% pada E2). Penyebabnya bersifat mekanistik: selama 26.000 langkah pertama (52\% total budget pelatihan), seluruh fitur 15 dimensi slot awan bernilai nol konstan. Akibatnya, bobot jaringan terhadap fitur awan menjadi tidak terlatih, suhu entropi $\alpha$ telah menyusut sehingga eksplorasi melemah, dan lebih dari separuh isi \textit{replay buffer} didominasi pengalaman tanpa awan ketika tahap \texttt{random} dimulai.
+
+    \item \textbf{Kapasitas Jaringan vs Budget Sampel (E4 vs E2) dan Keberhasilan E5:}
+    Pembesaran jaringan menjadi \texttt{[256, 256]} pada E4 ($372.744$ parameter, hampir $12\times$ lebih besar dari E2) justru sedikit menurunkan akurasi uji (68,6\% vs 70,0\%) dan OOD (9,0\% vs 16,0\%) pada budget 50.000 langkah, mengindikasikan gejala \textit{over-parameterization} dan \textit{overfitting} ringan terhadap distribusi latih standar. Sebaliknya, pada E5, kombinasi kapasitas menengah \texttt{[128, 128]} ($104.456$ parameter), durasi 120.000 langkah, dan distribusi latih \texttt{cloud\_rich} (85\% level berawan) menaikkan performa Hard secara signifikan sebesar $+11{,}6$ poin persentase (dari 40,4\% menjadi 52,0\%) serta mendorong akurasi keseluruhan ke 75,4\% tanpa mengorbankan Easy (100,0\%) dan tetap mempertahankan Medium sangat tinggi (98,0\%).
+\end{enumerate}
+
+\subsection{Mengapa SAC Memilih Strategi Bank-Shot?}
+Sebagaimana terlihat pada Gambar~\ref{fig:shot_style}, 75,0\% dari 75,4\% skor E5 merupakan \textit{bank-shot} (pantulan papan atau rim). Secara geometris, papan pantul vertikal di sisi kanan ring memperlebar toleransi kesalahan daya tembak (\textit{error margin}): tembakan yang sedikit terlalu kuat akan tertahan papan dan jatuh ke mulut ring, sementara \textit{clean swish} menuntut akurasi sudut dan kecepatan jauh lebih sempit hanya demi tambahan bonus $+1{,}0$ dibanding skor pokok $+10{,}0$. Dengan demikian, kebijakan SAC secara rasional memilih strategi dengan ekspektasi \textit{reward} paling tangguh terhadap variasi angin.
+
+\subsection{Analisis Pola Kesalahan (\textit{Error Analysis})}
+Dari 500 level \textit{Test Set}, model terbaik E5 gagal pada 123 level (24,6\%). Distribusi penyebab kegagalan ditunjukkan pada Gambar~\ref{fig:error_analysis}, sementara beberapa contoh kasus kesalahan aktual dari \texttt{results/evaluation\_report.json} dirangkum pada Tabel~\ref{tab:sample_errors}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{figures/04_error_analysis_best_model.png}
+    \caption{Distribusi kategori kegagalan model terbaik (E5: SAC Tuned) pada 123 tembakan gagal dari 500 level Test Set.}
+    \label{fig:error_analysis}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \caption{Contoh Kasus Kegagalan Aktual Model Terbaik (E5) pada Test Set dan OOD Set}
+    \label{tab:sample_errors}
+    \footnotesize
+    \setlength{\tabcolsep}{3.5pt}
+    \begin{tabularx}{\textwidth}{l c c r c c c >{\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Set / Seed} & \textbf{Diff} & \textbf{Terrain} & \textbf{$w_x$} & \textbf{Awan} & \textbf{$\theta / P$} & \textbf{MinDist} & \textbf{Kategori \& Analisis Singkat} \\
+        \midrule
+        Test / 20462 & Hard & flat & $+67{,}9$ & 3 & $43{,}2^\circ / 0{,}506$ & 117,5 & \textbf{Cloud Deflection Miss:} 3 awan menghalangi busur tengah; bola memantul 1$\times$ di awan. \\
+        Test / 20308 & Hard & undulating & $+7{,}5$ & 3 & $51{,}4^\circ / 0{,}563$ & 534,0 & \textbf{Cloud Deflection Miss:} Awan dekat bola memantulkan bola menjauh sejak awal lintasan. \\
+        Test / 20137 & Med & flat & $-122{,}5$ & 0 & $41{,}0^\circ / 0{,}578$ & 19,2 & \textbf{Rim Bounce-Out:} Hanya meleset tipis di bibir ring akibat kompensasi \textit{headwind} sedikit kurang. \\
+        Test / 20421 & Hard & hill-val & $+153{,}5$ & 3 & $51{,}1^\circ / 0{,}357$ & 97,6 & \textbf{Overshoot / OOB:} \textit{Tailwind} ekstrem mendorong tembakan tinggi melampaui papan. \\
+        OOD / 30096 & OOD & val-hill & $+225{,}4$ & 4 & $68{,}1^\circ / 0{,}398$ & 325,3 & \textbf{Cloud Deflection (OOD):} Awan ke-4 tidak masuk observasi 3-slot dan angin melebihi batas latih. \\
+        OOD / 30090 & OOD & val-hill & $-233{,}3$ & 2 & $50{,}6^\circ / 0{,}743$ & 29,9 & \textbf{Cloud Deflection (OOD):} \textit{Headwind} ekstrem $-233{,}3$ memaksa 3$\times$ pantulan awan sebelum mendekati ring. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Pola kesalahan sangat jelas dan terpusat: \textbf{72,4\% kegagalan E5 pada Test Set (89 dari 123 kasus)} dan \textbf{78,0\% kegagalan pada OOD Set (64 dari 82 kasus)} adalah \textit{Cloud Deflection Miss}. Sebaliknya, kesalahan akibat kontur medan (\textit{Early Terrain Collision}) hanya 2 kasus (1,6\%) dan kekurangan daya pada \textit{headwind} hanya 3 kasus (2,4\%). Hal ini membuktikan bahwa MLP telah mempelajari dinamika gravitasi, kontur bukit/lembah, dan angin kontinu dengan sangat akurat, namun fungsi pemetaan langsung satu langkah masih kesulitan memprediksi diskontinuitas tajam akibat tumbukan sudut AABB pada 2--3 awan padat.
+
+\subsection{Kekuatan, Kelemahan, dan Trade-Off Antar Model}
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Kekuatan:} Penguasaan luar biasa pada lingkungan bebas awan (98\%--100\% pada Easy dan Medium), inferensi sangat cepat ($\sim 0{,}014\text{ ms}$ di CPU), ukuran artefak ONNX sangat ringkas (25--82 KB), serta paritas sempurna dengan simulasi pelatihan.
+    \item \textbf{Kelemahan:} Akurasi turun pada skenario 2--3 awan rapat (52,0\% pada Hard) dan turun drastis pada skenario OOD ekstrem (18,0\%); model belum mampu secara sengaja merencanakan \textit{cloud-bounce trick shot} yang konsisten (hanya 0,2\%).
+    \item \textbf{Analisis Trade-Off:} Meskipun E5 mencetak akurasi tertinggi (75,4\%), waktu pelatihannya mencapai $695{,}56\text{ detik}$ ($\sim 11{,}6\text{ menit}$) atau $2{,}95\times$ lebih lama dari E2 ($235{,}85\text{ detik}$) dengan ukuran ONNX $3{,}2\times$ lebih besar ($82{,}19\text{ KB}$ vs $25{,}68\text{ KB}$). Untuk lingkungan sumber daya sangat terbatas atau kebutuhan \textit{retraining} cepat, E2 (70,0\% akurasi, 25,68 KB) menawarkan rasio performa-biaya paling efisien, sedangkan E4 ($291{,}19\text{ KB}$, 68,6\%) terdominasi secara Pareto oleh E2 maupun E5. Pada aplikasi web, karena kedua ukuran ONNX ($< 100\text{ KB}$) dan latensi ($0{,}0136\text{ ms}$) sama-sama jauh di bawah batas perangkat keras, E5 layak dijadikan model bawaan utama.
+\end{itemize}
+
+\subsection{Ketahanan (\textit{Robustness}) dan Keterbatasan}
+Pada uji stres OOD (100 level dengan angin $170$--$240\text{ px/s}^2$, medan $1{,}25\times$ lebih curam, dan 2--4 awan), akurasi E5 turun dari 75,4\% menjadi 18,0\% (tetap tertinggi di antara semua model, mengungguli E2 16,0\%, Baseline PPO 14,0\%, dan E4 9,0\%). Penurunan ini disebabkan oleh dua faktor struktural: (1) ekstrapolasi MLP di luar rentang fitur angin ternormalisasi $[-1, 1]$ ke $[-1{,}5, 1{,}5]$ cenderung meleset pada fungsi non-linear, dan (2) pemotongan kapasitas observasi pada 3 slot awan membuat agen ``buta'' terhadap awan keempat yang muncul di 30\% level OOD.
+
+% ==============================================================================
+% BAB 8: EVALUASI DUNIA NYATA
+% ==============================================================================
+\section{Evaluasi Dunia Nyata}
+
+\subsection{Target Pengguna dan Skenario Evaluasi}
+Evaluasi dunia nyata difokuskan pada penggunaan aplikasi web \url{https://aol-deepl.onrender.com/} oleh mahasiswa ilmu komputer dan pengguna umum sebagai \textit{interactive AI sandbox}. Skenario evaluasi mencakup tiga alur: (1) percobaan manual pada mode \textit{Human Slingshot} (5--10 tembakan pada difficulty \textit{Random}) untuk merasakan tingkat kesulitan fisika angin dan awan, (2) pengujian mode \textit{AI DRL Agent} untuk membandingkan langsung Baseline PPO Sparse melawan E5 SAC Tuned melalui \textit{Model Switcher}, serta (3) eksplorasi batas model melalui \textit{Environment Sandbox} (angin ekstrem dan OOD).
+
+\subsection{Evaluasi Pengguna (\textit{User Testing})}
+Evaluasi praktikal dilakukan secara langsung dengan \textbf{6 responden} ($N = 6$: Felix Kamsono, vin, Matthew, Francesco, Alexander Limanto, dan Christian Brandon) pada tanggal 21 Desember 2026 melalui kuesioner daring setelah para responden menguji aplikasi live di \url{https://aol-deepl.onrender.com/} pada mode \textit{Human Slingshot}, \textit{AI DRL Agent} (membandingkan Baseline vs Best Model), dan \textit{Environment Sandbox}.
+
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Hasil Uji Human Mode (Random, 5--10 tembakan):} Keenam responden mencatat jumlah tembakan masuk berturut-turut sebanyak $7, 7, 8, 8, 6,$ dan $8$ kali, dengan rata-rata \textbf{7,33 tembakan masuk} ($\text{SD} = 0{,}82$, rentang 6--8). Pada basis 10 tembakan ($\approx 73{,}3\%$), capaian pemain manusia berada sangat dekat dengan performa model terbaik \textbf{E5 SAC Tuned (75,4\%)} pada 500 level Test Set dan jauh melampaui \textbf{Baseline PPO Sparse (47,8\%)}. Perlu dicatat bahwa manusia dapat belajar menyesuaikan tarikan \textit{slingshot} secara adaptif antar percobaan, sedangkan agen DRL menghasilkan prediksi satu tembakan (\textit{single-shot}) dalam waktu $0{,}0136\text{ ms}$ tanpa percobaan ulang.
+    \item \textbf{Skor Evaluasi 6 Aspek (Skala Likert 1--5):} Rekapitulasi lengkap rata-rata (\textit{Mean}), simpangan baku sampel ($\text{SD}$), dan rentang nilai (\textit{Min--Max}) disajikan pada Tabel~\ref{tab:user_testing}.
+\end{itemize}
+
+\begin{table}[H]
+    \centering
+    \caption{Rekapitulasi Hasil Evaluasi Pengguna pada 6 Aspek Penilaian ($N = 6$, Skala Likert 1--5)}
+    \label{tab:user_testing}
+    \small
+    \begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}X c c c}
+        \toprule
+        \textbf{Aspek Evaluasi} & \textbf{Ringkasan Pernyataan Kuesioner} & \textbf{Mean} & \textbf{SD} & \textbf{Min--Max} \\
+        \midrule
+        Usability & Antarmuka mudah dipahami, responsif, dan nyaman digunakan. & 4,67 & 0,52 & 4--5 \\
+        Workflow & Alur ubah level, ganti model, dan \textit{AI Shoot / Auto-Play} lancar \& logis. & 4,67 & 0,82 & 3--5 \\
+        Prediction Interpretation & Telemetri dan animasi memperjelas keputusan serta beda Baseline vs Best. & 4,67 & 0,52 & 4--5 \\
+        Usefulness & Bermanfaat untuk memahami DRL kontrol proyektil \& potensi AI/NPC gim. & 4,67 & 0,82 & 3--5 \\
+        Practical Limitations & Latensi terasa cepat, namun keterbatasan model di Hard/OOD terlihat jelas. & 4,33 & 0,82 & 3--5 \\
+        User Satisfaction & Kepuasan keseluruhan terhadap kualitas dan fungsionalitas aplikasi. & 4,67 & 0,52 & 4--5 \\
+        \midrule
+        \textbf{Rata-rata Keseluruhan} & \textbf{Gabungan seluruh 6 aspek evaluasi} & \textbf{4,61} & --- & \textbf{3--5} \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\textbf{Analisis Hasil User Testing:}
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Penerimaan Pengguna Sangat Positif:} Rata-rata keseluruhan mencapai \textbf{4,61 / 5,00}, dengan lima aspek (\textit{Usability, Workflow, Prediction Interpretation, Usefulness,} dan \textit{User Satisfaction}) sama-sama memperoleh rata-rata \textbf{4,67}. Konsistensi skor tertinggi terlihat pada \textit{Usability}, \textit{Prediction Interpretation}, dan \textit{User Satisfaction} ($\text{SD} = 0{,}52$, seluruh responden memberi skor 4 atau 5), yang mengonfirmasi bahwa visualisasi lintasan dan panel telemetri efektif membantu pengguna memahami keputusan model.
+    \item \textbf{Validasi Persepsi Keterbatasan Praktis:} Aspek \textit{Practical Limitations} meraih skor \textbf{4,33} ($\text{SD} = 0{,}82$, rentang 3--5), yang menunjukkan mayoritas responden merasakan respons inferensi yang cepat sekaligus melihat secara nyata penurunan performa agen pada kondisi ekstrem (banyak awan dan OOD), konsisten dengan metrik objektif Bab 6--7.
+    \item \textbf{Catatan Keterbatasan Evaluasi:} Terdapat satu penilaian netral (skor 3) pada aspek \textit{Workflow}, \textit{Usefulness}, dan \textit{Practical Limitations}, yang menandakan masih ada peluang penyempurnaan pengalaman pengguna (misalnya panduan singkat alur perbandingan model langsung di antarmuka). Selain itu, jumlah sampel masih terbatas ($N = 6$) dan pelaporan skor manual pada rentang 5--10 tembakan bersifat indikatif.
+\end{enumerate}
+
+\subsection{Kegunaan Sistem (\textit{Usefulness})}
+Secara praktikal, sistem telah berhasil mendemonstrasikan seluruh alur inferensi \textit{deep learning} secara nyata (\textit{input lingkungan} $\rightarrow$ \textit{normalisasi} $\rightarrow$ \textit{inferensi model terlatih} $\rightarrow$ \textit{prediksi aksi kontinu} $\rightarrow$ \textit{simulasi \& visualisasi hasil}). Fitur \textit{Model Switcher} dan tombol \textit{Retry Same} sangat efektif untuk memperlihatkan secara langsung dampak keputusan teknis (seperti kegagalan \textit{reward hacking} E1 vs ketangguhan E5) pada satu skenario fisika yang sama.
+
+\subsection{Keterbatasan Praktis}
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Cold Start Layanan Cloud Gratis:} Karena aplikasi di-\textit{deploy} pada Render Free Tier (\url{https://aol-deepl.onrender.com/}), permintaan pertama setelah server tidak aktif dapat mengalami jeda \textit{cold start} beberapa puluh detik, meskipun setelah aktif latensi inferensi ONNX hanya $\sim 0{,}014\text{ ms}$.
+    \item \textbf{Kesenjangan Simulasi 2D terhadap Fisika 3D Nyata:} Model dilatih pada simulasi 2D deterministik tanpa hambatan udara (\textit{aerodynamic drag}), efek putaran bola (\textit{spin/Magnus effect}), maupun angin turbulen yang berubah seiring waktu.
+    \item \textbf{Keterbatasan Arsitektur Input Tetap:} Representasi 3-slot awan tidak dapat langsung menangani jumlah rintangan arbitrer ($>3$ awan) tanpa pelatihan ulang dengan arsitektur berbeda.
+\end{itemize}
+
+\subsection{Pertimbangan Deployment (\textit{Deployment Considerations})}
+Strategi \textit{Train in PyTorch $\rightarrow$ Export Actor to ONNX Runtime} memberikan dampak operasional yang besar:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Efisiensi Memori dan Ukuran Image:} Menghilangkan ketergantungan PyTorch di kontainer produksi memangkas konsumsi RAM server menjadi $< 100\text{ MB}$ (aman pada batas 512 MB Render Free Tier) dan memperkecil ukuran model E5 dari $945{,}76\text{ KB}$ (\texttt{.zip}) menjadi $82{,}19\text{ KB}$ (\texttt{.onnx})---pengurangan sebesar $91{,}3\%$.
+    \item \textbf{Latensi dan Skalabilitas:} Dengan waktu inferensi CPU $0{,}0136\text{ ms}$ per tembakan, satu proses CPU secara teoretis mampu melayani puluhan ribu inferensi per detik tanpa memerlukan GPU, sehingga sangat hemat biaya dan mudah diskalakan secara horizontal via kontainer Docker.
+\end{itemize}
+
+% ==============================================================================
+% BAB 9: KESIMPULAN
+% ==============================================================================
+\section{Kesimpulan}
+
+\subsection{Temuan Utama dan Pendekatan Terbaik}
+Proyek ini berhasil membangun, mengeksperimenkan, menganalisis, dan men-\textit{deploy} sistem \textit{Deep Reinforcement Learning} \textit{end-to-end} untuk masalah kontrol lintasan balistik 2D di bawah gangguan angin, variasi kontur medan, dan rintangan pantul.
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Pendekatan Terbaik (Akurasi Maksimal):} \textbf{E5 (SAC Tuned, MLP \texttt{[128, 128]}, 120k steps, sampling \texttt{cloud\_rich})} mencapai performa tertinggi dengan \textit{Test Hit Rate} \textbf{75,4\%} (Easy 100,0\%, Medium 98,0\%, Hard 52,0\%), \textit{OOD Hit Rate} \textbf{18,0\%}, dan \textit{Mean Minimum Distance} $46{,}99\text{ px}$.
+    \item \textbf{Pendekatan Paling Efisien:} \textbf{E2 (SAC Dense, MLP \texttt{[64, 64]}, 50k steps)} mencapai akurasi uji 70,0\% dengan waktu pelatihan hampir $3\times$ lebih singkat ($235{,}85\text{ s}$) dan ukuran ONNX hanya $25{,}68\text{ KB}$.
+\end{itemize}
+
+\subsection{Temuan Eksperimental Kunci}
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textit{Off-policy} SAC jauh melampaui \textit{on-policy} PPO dalam efisiensi sampel dan stabilitas pada 1-step continuous control (70,0\% pada 50k steps vs 47,8\% pada 80k steps).
+    \item \textit{Dense reward shaping} bersifat pedang bermata dua: sangat efektif pada SAC, tetapi memicu \textit{reward hacking} fatal pada PPO (E1 kolaps ke 0,4\% karena memanen \textit{proximity reward} lokal tanpa mencetak skor).
+    \item \textit{Curriculum learning} sederhana pada SAC (E3) justru merugikan generalisasi rintangan (5,2\% pada Hard) akibat kejenuhan \textit{replay buffer} oleh pengalaman bebas awan di awal pelatihan.
+    \item Memperbesar jaringan tanpa penyesuaian data dan durasi (E4, \texttt{[256, 256]}) tidak meningkatkan performa; perbaikan nyata pada skenario tersulit (Hard: 40,4\% $\rightarrow$ 52,0\%) dicapai melalui penyeimbangan distribusi data (\texttt{cloud\_rich}) dan kapasitas menengah (\texttt{[128, 128]}).
+\end{enumerate}
+
+\subsection{Kesesuaian Dunia Nyata, Keterbatasan, dan Pengembangan Selanjutnya}
+Sistem ini layak digunakan sebagai purwarupa NPC gim berbasis fisika maupun \textit{sandbox} edukasi DRL berkat latensi inferensi sub-milidetik dan konsistensi fisika penuh. Namun, kegagalan dominan pada rintangan awan padat (72,4\% dari total kesalahan uji) dan keterbatasan ekstrapolasi OOD (18,0\%) menunjukkan bahwa model belum siap untuk sistem kontrol fisik nyata berisiko tinggi tanpa lapisan verifikasi keselamatan.
+
+Pengembangan selanjutnya yang direkomendasikan meliputi:
+\begin{enumerate}[leftmargin=1.5em]
+    \item Mengganti \textit{fixed 3-slot encoding} dengan arsitektur invarian permutasi seperti \textit{DeepSets} atau \textit{Self-Attention / Transformer} agar agen dapat memproses jumlah awan dinamis (termasuk 4+ awan pada OOD).
+    \item Menerapkan \textit{Domain Randomization} rentang angin lebih luas dan menambahkan \textit{Action Refinement / Test-Time Search} (misalnya evaluasi beberapa kandidat aksi dari distribusi stokastik SAC menggunakan model fisika cepat).
+    \item Memperluas evaluasi pengguna dengan jumlah partisipan lebih besar, instrumen umpan balik kualitatif terbuka, serta pencatatan otomatis persentase \textit{Hit Rate} pada mode pertandingan \textit{Human vs AI} pada \textit{seed} level yang identik.
+\end{enumerate}
+
+% ==============================================================================
+% BAB 10: DEKLARASI PENGGUNAAN AI
+% ==============================================================================
+\section{Deklarasi Penggunaan AI}
+
+Sesuai pedoman integritas akademik COMP6826001, penggunaan perangkat bantu AI dalam proyek ini didokumentasikan secara transparan. Seluruh pelatihan model, metrik evaluasi, log CSV/JSON, dan grafik berasal sepenuhnya dari eksekusi eksperimen nyata pada mesin lokal tanpa manipulasi maupun fabrikasi data.
+
+\subsection{Log Penggunaan AI (\textit{AI Usage Log})}
+
+\begin{table}[H]
+    \centering
+    \caption{Catatan Transparan Penggunaan Alat AI selama Pengembangan Proyek}
+    \label{tab:ai_usage}
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabularx}{\textwidth}{c l >{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{No} & \textbf{AI Tool} & \textbf{Tujuan} & \textbf{Komponen Proyek} & \textbf{Cara Verifikasi Output} \\
+        \midrule
+        1 & Antigravity & Perumusan masalah, formulasi MDP, dan desain eksperimen terstruktur & Perencanaan (\path{plan.md}) & Ditinjau terhadap 10 bab dan rubrik \path{soal.pdf}; disesuaikan fokus ke 2 algoritma (PPO \& SAC), angin horizontal, dan awan statis. \\
+        \addlinespace
+        2 & Antigravity & Implementasi mesin fisika 2D, wrapper Gymnasium, dan generator \textit{benchmark} & \path{env/physics.py}, \path{basketball_env.py}, \path{benchmarks.py} & Diverifikasi dengan unit test otomatis \texttt{pytest} (parabola analitik, pembelokan angin, pantulan awan, \texttt{check\_env}) dan uji visual di Human Mode. \\
+        \addlinespace
+        3 & Antigravity & Implementasi \textit{backend} FastAPI dan \textit{frontend} HTML5 Canvas & \path{web/app.py}, \path{web/static/*} & Diverifikasi melalui \path{tests/test_web.py} (\texttt{TestClient}) serta uji coba manual interaktif di browser pada berbagai kombinasi sandbox. \\
+        \addlinespace
+        4 & Antigravity & Pipeline pelatihan, callback validasi, ekspor ONNX, evaluasi, dan plotting & \path{training/*.py} & Seluruh 6 eksperimen dijalankan nyata secara lokal; paritas PyTorch vs ONNX diverifikasi ($<10^{-6}$); angka CSV/JSON dan plot dicocokkan dengan log terminal asli. \\
+        \addlinespace
+        5 & Antigravity & Interpretasi \textit{error analysis} dan perancangan eksperimen lanjutan E5 & Analisis \& Eksperimen E5 & Hipotesis AI (PPO \textit{reward hacking}, kekakuan \textit{curriculum}, dominasi error awan) diuji langsung terhadap metrik Test Set (500) dan OOD (100). \\
+        \addlinespace
+        6 & Antigravity & Kontainerisasi Docker ringan untuk deployment \textit{cloud} & \path{Dockerfile}, \path{requirements-web.txt} & Diverifikasi dengan menjalankan aplikasi ter-\textit{deploy} di \url{https://aol-deepl.onrender.com/} menggunakan ONNX Runtime dan \path{env/physics.py}. \\
+        \addlinespace
+        7 & Antigravity & Penyusunan struktur, penulisan draf LaTeX, rekap statistik kuesioner, dan penyesuaian grafik & \path{report/report.tex}, \path{plot_results.py} & Seluruh angka, tabel, statistik \textit{user testing} ($N=6$), persamaan, dan klaim dicocokkan ulang dengan kode sumber, \path{evaluation_report.json}, CSV respons kuesioner, dan hasil kompilasi PDF. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Verifikasi, Kesalahan yang Ditemukan, dan Refleksi Mahasiswa}
+Penggunaan AI secara kritis membantu menemukan beberapa kesalahan penting selama proses verifikasi mandiri:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Kesalahan Parameter Unit Test Fisika:} Pada rancangan awal \texttt{tests/test\_env.py}, pengujian parabola analitik dengan waktu terbang $1{,}2\text{ detik}$ gagal masuk bersih karena sudut masuk terlalu landai sehingga menyenggol rim kiri, dan skenario uji angin mengenai papan pantul lalu memantul balik. Verifikasi ini membuktikan deteksi tumbukan rim dan papan bekerja realistis, sehingga parameter kasus uji diperbaiki.
+    \item \textbf{Hipotesis Awal yang Terbukti Keliru oleh Eksperimen:} Dugaan awal bahwa \textit{dense reward shaping} dan \textit{curriculum learning} selalu meningkatkan performa ternyata salah secara empiris pada PPO (\texttt{e1\_ppo\_shaped} terkena \textit{reward hacking} di 0,4\%) dan pada SAC (\texttt{e3\_sac\_curriculum} anjlok di level berawan menjadi 5,2\%). Temuan empiris inilah yang mendorong kelompok merancang eksperimen E5 (\texttt{cloud\_rich} + \texttt{[128, 128]} + 120k steps).
+    \item \textbf{Perbaikan Visualisasi Grafik:} Pemeriksaan visual terhadap plot awal menemukan judul terpotong pada grafik \textit{error analysis} dan tumpang tindih label pada grafik \textit{trade-off}, serta belum adanya grafik \textit{training loss}; ketiganya diperbaiki langsung dari data asli \path{results/history_*.csv}.
+    \item \textbf{Keputusan Akhir Kelompok:} Mahasiswa memegang kendali penuh atas seluruh keputusan desain, termasuk memfokuskan studi pada perbandingan PPO vs SAC, menyederhanakan mekanika menjadi angin horizontal dan awan statis agar intuitif saat demonstrasi, memilih strategi ekspor ONNX + Docker agar aplikasi stabil di \url{https://aol-deepl.onrender.com/}, serta melaksanakan survei \textit{User Testing} nyata ($N = 6$) pada aplikasi ter-\textit{deploy} untuk melengkapi evaluasi praktikal Bab 8.
+\end{itemize}
+
+% ==============================================================================
+% DAFTAR PUSTAKA
+% ==============================================================================
+\begin{thebibliography}{9}
+
+\bibitem{sutton2018rl}
+R.~S. Sutton dan A.~G. Barto, \textit{Reinforcement Learning: An Introduction}, edisi ke-2. Cambridge, MA: MIT Press, 2018.
+
+\bibitem{schulman2017ppo}
+J.~Schulman, F.~Wolski, P.~Dhariwal, A.~Radford, dan O.~Klimov, ``Proximal Policy Optimization Algorithms,'' \textit{arXiv preprint arXiv:1707.06347}, 2017.
+
+\bibitem{haarnoja2018sac}
+T.~Haarnoja, A.~Zhou, P.~Abbeel, dan S.~Levine, ``Soft Actor-Critic: Off-Policy Maximum Entropy Deep Reinforcement Learning with a Stochastic Actor,'' dalam \textit{Proc. International Conference on Machine Learning (ICML)}, 2018, hlm. 1861--1870.
+
+\bibitem{raffin2021sb3}
+A.~Raffin, A.~Hill, A.~Gleave, A.~Kanervisto, M.~Ernestus, dan N.~Dormann, ``Stable-Baselines3: Reliable Reinforcement Learning Implementations,'' \textit{Journal of Machine Learning Research}, vol.~22, no.~268, hlm. 1--8, 2021.
+
+\bibitem{towers2024gymnasium}
+M.~Towers \textit{et al.}, ``Gymnasium: A Standard Interface for Reinforcement Learning Environments,'' \textit{arXiv preprint arXiv:2407.17032}, 2024.
+
+\end{thebibliography}
+
+\end{document}

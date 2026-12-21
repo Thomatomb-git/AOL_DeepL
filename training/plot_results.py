@@ -174,8 +174,9 @@ def plot_error_analysis(report: dict) -> None:
     fig, ax = plt.subplots(figsize=(9.5, 4.5), dpi=200)
     bars = ax.barh(cats, counts, color="#ef4444", alpha=0.88)
     ax.bar_label(bars, padding=4, fontsize=9, fontweight="bold")
+    ax.set_xlim(0, max(counts) * 1.12)
     ax.set_xlabel("Number of Missed Shots (out of 500 Test Levels)")
-    ax.set_title(f"Error Analysis — Failure Modes of Best Model ({best['display_name']})", fontweight="bold")
+    ax.set_title("Error Analysis — Failure Modes of Best Model (E5: SAC Tuned)", fontweight="bold", fontsize=11)
     ax.grid(axis="x", linestyle="--", alpha=0.35)
 
     fig.tight_layout()
@@ -191,21 +192,33 @@ def plot_tradeoff_accuracy_vs_cost(report: dict) -> None:
     if not models:
         return
 
-    fig, ax = plt.subplots(figsize=(9, 5), dpi=200)
+    offsets = {
+        "baseline_ppo_sparse": (10, -14),
+        "e1_ppo_shaped": (10, 4),
+        "e2_sac_shaped": (10, 4),
+        "e3_sac_curriculum": (10, -10),
+        "e4_sac_large_net": (22, 6),
+        "e5_sac_best": (-78, -32),
+    }
+
+    fig, ax = plt.subplots(figsize=(9.5, 5), dpi=200)
     for m in models:
         t_sec = m["training_time_sec"]
         acc = m["test"]["success_rate"]
         size_kb = max(20.0, m["onnx_size_kb"])
         color = COLORS.get(m["model_id"], "#3b82f6")
         ax.scatter(t_sec, acc, s=size_kb * 3.2, color=color, alpha=0.82, edgecolors="#0f172a", linewidth=1.2)
+        dx, dy = offsets.get(m["model_id"], (8, 6))
         ax.annotate(
-            f"{m['model_id']}\n({acc:.1f}%, {m['onnx_size_kb']:.0f}KB)",
+            f"{m['model_id']}\n({acc:.1f}%, {m['onnx_size_kb']:.0f} KB)",
             (t_sec, acc),
             textcoords="offset points",
-            xytext=(8, 6),
+            xytext=(dx, dy),
             fontsize=8.5,
         )
 
+    ax.set_xlim(30, 760)
+    ax.set_ylim(-5, 86)
     ax.set_xlabel("Training Time (seconds)")
     ax.set_ylabel("Test Set Hit Rate (%)")
     ax.set_title("Performance vs Computational Cost Trade-Off (Bubble Size = ONNX Model Size)", fontweight="bold")
@@ -218,9 +231,53 @@ def plot_tradeoff_accuracy_vs_cost(report: dict) -> None:
     print(f"[OK] Saved {out}")
 
 
+def plot_training_losses() -> None:
+    """Plot 6: Training Critic/Value Loss & Actor/Policy Loss vs Timesteps."""
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5), dpi=200)
+
+    plotted_any = False
+    for name in EXPERIMENTS:
+        csv_path = RESULTS_DIR / f"history_{name}.csv"
+        if not csv_path.exists():
+            continue
+        df = pd.read_csv(csv_path)
+        color = COLORS.get(name, None)
+        label = EXPERIMENTS[name].display_name
+        ts = df["timestep"] / 1000.0
+        if "train_critic_loss" in df.columns:
+            ax1.plot(ts, df["train_critic_loss"], marker="o", markersize=3.5, linewidth=2, label=label, color=color)
+        if "train_actor_loss" in df.columns:
+            ax2.plot(ts, df["train_actor_loss"], marker="o", markersize=3.5, linewidth=2, label=label, color=color)
+        plotted_any = True
+
+    if not plotted_any:
+        plt.close(fig)
+        print("[SKIP] No history_*.csv files found for Plot 6.")
+        return
+
+    ax1.set_title("Training Critic / Value Loss vs Timesteps", fontweight="bold")
+    ax1.set_xlabel("Timesteps (thousands)")
+    ax1.set_ylabel("Critic / Value Loss")
+    ax1.grid(True, linestyle="--", alpha=0.35)
+
+    ax2.set_title("Training Actor / Policy Loss vs Timesteps", fontweight="bold")
+    ax2.set_xlabel("Timesteps (thousands)")
+    ax2.set_ylabel("Actor / Policy Gradient Loss")
+    ax2.grid(True, linestyle="--", alpha=0.35)
+    ax2.legend(loc="center right", bbox_to_anchor=(0.99, 0.68), fontsize=8.0, frameon=True)
+
+    fig.suptitle("Training Optimization Dynamics (Logged Actor & Critic Losses)", fontsize=13, fontweight="bold")
+    fig.tight_layout()
+    out = PLOTS_DIR / "06_training_losses.png"
+    fig.savefig(out)
+    plt.close(fig)
+    print(f"[OK] Saved {out}")
+
+
 def main() -> None:
     PLOTS_DIR.mkdir(parents=True, exist_ok=True)
     plot_training_curves()
+    plot_training_losses()
 
     report_path = RESULTS_DIR / "evaluation_report.json"
     if not report_path.exists():

@@ -1,0 +1,7 @@
+Timestamp,Nama,"Dari 5–10 tembakan di Human Mode (Random), berapa kali bola masuk ke ring?","Antarmuka aplikasi (arena, slingshot, tombol kontrol, dan sandbox) mudah dipahami, responsif, dan nyaman digunakan.  ","Alur kerja aplikasi (membuat/mengubah level, mengganti model AI, hingga menjalankan AI Shoot / Auto-Play) berjalan lancar dan logis.  ","Informasi telemetri (Angle, Power, Min Dist, Cloud Bounces, Inference Time) dan animasi lintasan memudahkan saya memahami keputusan model serta melihat perbedaan antara Baseline dan Best Model.  ",Aplikasi ini bermanfaat sebagai sarana visual untuk memahami penerapan Deep Reinforcement Learning pada kontrol proyektil maupun potensi penerapannya sebagai AI/NPC game.  ,"Waktu respons (latency) aplikasi terasa cepat, namun keterbatasan model AI pada kondisi ekstrem (banyak awan / angin kencang / OOD) masih terlihat jelas.  ","Secara keseluruhan, saya puas dengan kualitas dan fungsionalitas aplikasi 2D Wind & Obstacle Basketball DRL ini.  "
+12/21/2026 13:24:41,Felix Kamsono,7,4,5,4,3,4,4
+12/21/2026 13:25:43,vin,7,5,5,5,5,5,5
+12/21/2026 13:29:40,Matthew,8,4,3,4,5,3,4
+12/21/2026 13:48:09,Francesco,8,5,5,5,5,5,5
+12/21/2026 14:17:45,Alexander Limanto,6,5,5,5,5,4,5
+12/21/2026 14:19:23,Christian Brandon,8,5,5,5,5,5,5
